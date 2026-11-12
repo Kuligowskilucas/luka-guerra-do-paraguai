@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dqrurirbwedw6"]
+
+[ext_resource type="PackedScene" uid="uid://b3ps4qv5eq6sq" path="res://scenes/luka/luka.tscn" id="1_bdvpj"]
+
+[node name="Mundo" type="Node2D" unique_id=1110137545]
+
+[node name="Luka" parent="." unique_id=641269993 instance=ExtResource("1_bdvpj")]
+position = Vector2(89.39955, 69.98088)
