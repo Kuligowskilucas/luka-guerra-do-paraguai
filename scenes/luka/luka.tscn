@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bhe275sq0eor8" path="res://scenes/luka/luka.gd" id="1_2hmxg"]
 [ext_resource type="Texture2D" uid="uid://l4a5panofisl" path="res://assets/sprites/luka/luka.png" id="2_bnh2d"]
+[ext_resource type="Script" uid="uid://ca12lkwo7rpat" path="res://scenes/luka/camera_luka.gd" id="3_bnh2d"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_j5iqv"]
 atlas = ExtResource("2_bnh2d")
@@ -126,3 +127,4 @@ shape = SubResource("RectangleShape2D_3u4x5")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=336183162]
 position_smoothing_enabled = true
+script = ExtResource("3_bnh2d")
