@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/itens/carvao.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://erilundo0y71" path="res://assets/tilesets/porao_tileset.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_carvao"]
+radius = 14.0
+
+[node name="Carvao" type="Area2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+region_enabled = true
+region_rect = Rect2(170, 80, 14, 14)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_carvao")
+
+[node name="Dica" type="Label" parent="."]
+offset_left = -8.0
+offset_top = -26.0
+offset_right = 8.0
+offset_bottom = -12.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "E"
+horizontal_alignment = 1

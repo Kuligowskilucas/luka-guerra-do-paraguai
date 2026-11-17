@@ -1,0 +1,30 @@
+extends CanvasLayer
+
+## Tempo do escurecimento da tela, em segundos.
+@export var duracao_fade := 0.8
+
+@onready var fundo: ColorRect = $Fundo
+@onready var centro: VBoxContainer = $Fundo/Centro
+@onready var botao: Button = $Fundo/Centro/Recomecar
+
+
+func _ready() -> void:
+	add_to_group("tela_capturado")
+	get_tree().paused = true
+	botao.disabled = true
+	botao.pressed.connect(_recomecar)
+
+	var tween := create_tween()
+	tween.tween_property(fundo, "modulate:a", 1.0, duracao_fade)
+	tween.tween_property(centro, "modulate:a", 1.0, 0.4)
+	tween.tween_callback(_liberar_botao)
+
+
+func _liberar_botao() -> void:
+	botao.disabled = false
+	botao.grab_focus()  # Enter também recomeça
+
+
+func _recomecar() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()

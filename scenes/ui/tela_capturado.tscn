@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/tela_capturado.gd" id="1_tela"]
+
+[node name="TelaCapturado" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_tela")
+
+[node name="Fundo" type="ColorRect" parent="."]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Centro" type="VBoxContainer" parent="Fundo"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = -30.0
+offset_right = 90.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Mensagem" type="Label" parent="Fundo/Centro"]
+layout_mode = 2
+text = "O guarda te viu!"
+horizontal_alignment = 1
+
+[node name="Recomecar" type="Button" parent="Fundo/Centro"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Recomeçar"
