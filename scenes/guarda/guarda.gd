@@ -11,6 +11,12 @@ const TELA_CAPTURADO := preload("res://scenes/ui/tela_capturado.tscn")
 @export var alcance := 96.0
 ## Abertura total do cone de visão, em graus.
 @export_range(10, 180) var angulo_visao := 70.0
+## Desligado = o guarda pega o Luka no instante em que vê (para comparar nos testes).
+@export var deteccao_gradual := true
+## Segundos vendo o Luka na borda da visão até pegar. De pertinho, cai pela metade.
+@export var tempo_deteccao := 0.8
+## Quanto da desconfiança some por segundo quando o Luka sai da visão.
+@export var esquecimento := 0.5
 
 @export_group("Audição")
 ## Até quantos pixels o guarda ouve um barulho (atravessa paredes).
@@ -35,6 +41,9 @@ var ponto_barulho := Vector2.ZERO
 var tempo_estado := 0.0
 var travado := 0.0
 var balao: Label
+var suspeita := 0.0        # 0 = tranquilo, 1 = pegou
+var vendo := false
+var ultimo_visto := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -55,8 +64,25 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if _consegue_ver_luka():
-		_pegou_o_luka()
+		vendo = true
+		ultimo_visto = luka.global_position
+		if not deteccao_gradual:
+			suspeita = 1.0
+		suspeita += delta * _velocidade_da_suspeita()
+		if suspeita >= 1.0:
+			_pegou_o_luka()
+			return
+		_parar()  # para e fica encarando enquanto desconfia
+		_atualizar_balao()
 		return
+
+	if vendo:
+		vendo = false
+		# Viu bastante antes de perder: vai conferir onde o Luka estava
+		if suspeita >= 0.5:
+			ouvir_barulho(ultimo_visto, true)
+
+	suspeita = maxf(0.0, suspeita - esquecimento * delta)
 
 	match estado:
 		Estado.PATRULHA:
@@ -65,6 +91,22 @@ func _physics_process(delta: float) -> void:
 			_investigar(delta)
 		Estado.PROCURANDO:
 			_procurar(delta)
+
+	_atualizar_balao()
+
+
+func _velocidade_da_suspeita() -> float:
+	var distancia := global_position.distance_to(luka.global_position)
+	var perto := 1.0 - clampf(distancia / alcance, 0.0, 1.0)  # 1 = colado, 0 = na borda
+	return (1.0 + perto) / tempo_deteccao
+
+
+func _atualizar_balao() -> void:
+	var desconfiado := suspeita > 0.0 or estado != Estado.PATRULHA
+	balao.visible = desconfiado
+	# branco -> amarelo -> vermelho conforme a desconfiança sobe
+	var nivel := maxf(suspeita, 0.4 if estado != Estado.PATRULHA else 0.0)
+	balao.modulate = Color.WHITE.lerp(Color(1.0, 0.85, 0.2), minf(nivel * 2.0, 1.0)).lerp(Color(1.0, 0.25, 0.2), maxf(nivel * 2.0 - 1.0, 0.0))
 
 
 # --- Patrulha ------------------------------------------------------------
@@ -97,14 +139,16 @@ func _patrulhar(delta: float) -> void:
 # --- Barulho -------------------------------------------------------------
 
 ## Chamado pelo carvão quando cai no chão.
-func ouvir_barulho(posicao: Vector2) -> void:
-	if viu or global_position.distance_to(posicao) > alcance_audicao:
+## Também usado quando o guarda perde o Luka de vista (ignora a distância).
+func ouvir_barulho(posicao: Vector2, ignorar_distancia := false) -> void:
+	if viu:
+		return
+	if not ignorar_distancia and global_position.distance_to(posicao) > alcance_audicao:
 		return
 	estado = Estado.INVESTIGANDO
 	ponto_barulho = posicao
 	travado = 0.0
 	tempo_parado = 0.0
-	balao.visible = true
 
 
 func _investigar(delta: float) -> void:
@@ -137,7 +181,6 @@ func _procurar(delta: float) -> void:
 
 	if tempo_estado <= 0.0:
 		estado = Estado.PATRULHA
-		balao.visible = false
 
 
 func _criar_balao() -> void:
@@ -191,7 +234,9 @@ func _consegue_ver_luka() -> bool:
 
 func _pegou_o_luka() -> void:
 	viu = true
-	balao.visible = false
+	balao.text = "!"
+	balao.modulate = Color(1.0, 0.25, 0.2)
+	balao.visible = true
 	velocity = Vector2.ZERO
 	_animar(luka.global_position - global_position)  # vira para o Luka
 	_parar()

@@ -7,14 +7,20 @@ extends Area2D
 ## Altura do arco do arremesso, em pixels.
 @export var altura_arco := 10.0
 
+const SOM_CAIU := preload("res://assets/sons/carvao_cai.wav")
+
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var dica: Label = $Dica
 
 var voando := false
+var som: AudioStreamPlayer2D
 
 
 func _ready() -> void:
 	dica.visible = false
+	som = AudioStreamPlayer2D.new()
+	som.stream = SOM_CAIU
+	add_child(som)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -56,4 +62,6 @@ func _caiu() -> void:
 	voando = false
 	sprite.position.y = 0.0
 	set_deferred("monitoring", true)
+	som.pitch_scale = randf_range(0.9, 1.1)  # cada queda soa um pouco diferente
+	som.play()
 	get_tree().call_group("guardas", "ouvir_barulho", global_position)

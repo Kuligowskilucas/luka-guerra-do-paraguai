@@ -2,7 +2,7 @@
 
 [ext_resource type="TileSet" uid="uid://drb01eptohism" path="res://assets/tilesets/porao_tileset.tres" id="1_7j662"]
 [ext_resource type="PackedScene" uid="uid://b3ps4qv5eq6sq" path="res://scenes/luka/luka.tscn" id="2_eokdq"]
-[ext_resource type="PackedScene" path="res://scenes/guarda/guarda.tscn" id="3_guarda"]
+[ext_resource type="PackedScene" uid="uid://ls55r2lh646g" path="res://scenes/guarda/guarda.tscn" id="3_guarda"]
 [ext_resource type="PackedScene" path="res://scenes/itens/carvao.tscn" id="4_carvao"]
 
 [node name="Porao" type="Node2D" unique_id=296801901]
@@ -20,20 +20,20 @@ tile_set = ExtResource("1_7j662")
 [node name="Luka" parent="." unique_id=641269993 instance=ExtResource("2_eokdq")]
 position = Vector2(559, 271)
 
-[node name="PatrulhaGuarda" type="Node2D" parent="."]
+[node name="PatrulhaGuarda" type="Node2D" parent="." unique_id=784377634]
 
-[node name="PontoA" type="Marker2D" parent="PatrulhaGuarda"]
+[node name="PontoA" type="Marker2D" parent="PatrulhaGuarda" unique_id=752768200]
 position = Vector2(144, 208)
 
-[node name="PontoB" type="Marker2D" parent="PatrulhaGuarda"]
+[node name="PontoB" type="Marker2D" parent="PatrulhaGuarda" unique_id=355813243]
 position = Vector2(464, 208)
 
-[node name="Guarda" parent="." node_paths=PackedStringArray("patrulha") instance=ExtResource("3_guarda")]
+[node name="Guarda" parent="." unique_id=1688628369 node_paths=PackedStringArray("patrulha") instance=ExtResource("3_guarda")]
 position = Vector2(144, 208)
 patrulha = NodePath("../PatrulhaGuarda")
 
-[node name="Carvao" parent="." instance=ExtResource("4_carvao")]
+[node name="Carvao" parent="." unique_id=1066128037 instance=ExtResource("4_carvao")]
 position = Vector2(80, 279)
 
-[node name="Carvao2" parent="." instance=ExtResource("4_carvao")]
+[node name="Carvao2" parent="." unique_id=458105870 instance=ExtResource("4_carvao")]
 position = Vector2(112, 311)

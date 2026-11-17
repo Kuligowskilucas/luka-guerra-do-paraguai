@@ -22,7 +22,7 @@ func _ready() -> void:
 
 func _liberar_botao() -> void:
 	botao.disabled = false
-	botao.grab_focus()  # Enter também recomeça
+	botao.grab_focus()  
 
 
 func _recomecar() -> void:
