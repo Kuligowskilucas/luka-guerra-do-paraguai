@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://ls55r2lh646g" path="res://scenes/guarda/guarda.tscn" id="3_guarda"]
 [ext_resource type="PackedScene" path="res://scenes/itens/carvao.tscn" id="4_carvao"]
 [ext_resource type="PackedScene" path="res://scenes/itens/carta.tscn" id="5_carta"]
+[ext_resource type="PackedScene" path="res://scenes/mundo/escada.tscn" id="6_escada"]
 
 [node name="Porao" type="Node2D" unique_id=296801901]
 y_sort_enabled = true
@@ -41,3 +42,6 @@ position = Vector2(112, 311)
 
 [node name="Carta" parent="." unique_id=1520734981 instance=ExtResource("5_carta")]
 position = Vector2(35, 92)
+
+[node name="Escada" parent="." unique_id=873214509 instance=ExtResource("6_escada")]
+position = Vector2(272, 12)
