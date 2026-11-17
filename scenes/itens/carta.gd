@@ -6,12 +6,12 @@ signal lida
 
 const TELA_CARTA := preload("res://scenes/ui/tela_carta.tscn")
 
-@export var titulo := "Carta Imperial"
-@export_multiline var texto := "Dom Pedro II, Imperador Constitucional e Defensor Perpétuo do Brasil, faz saber que houve por bem nomear o Coronel Frederico Carneiro de Campos para o cargo de Presidente da Província de Mato Grosso, devendo seguir viagem a Cuiabá e tomar posse do governo."
+@export var titulo := "Frederico Carneiro de Campos"
+@export_multiline var texto := "Eu o Imperador Constitucional, e Defensor Perpetuo do Brazil vos Envio muito saudar. Tendo attenção ao vosso distincto merecimento, e patriotismo: Hei por bem Nomear-vos Presidente da Provincia de Matto-Grosso."
 ## Local e data, no canto de baixo da carta.
-@export var data := "Rio de Janeiro, 1864."
+@export var data := "Rio de Janeiro, 11 de Março de 1864"
 ## Comentário do Luka que aparece embaixo da carta. Deixe vazio para não mostrar.
-@export_multiline var pensamento := "Carneiro de Campos... eu li esse nome no livro, antes de cair aqui. Ele nunca chegou a Cuiabá."
+@export_multiline var pensamento := "Pera... esse cara tava no livro. O navio dele foi capturado no caminho. Eu tô nesse navio?"
 
 @onready var dica: Label = $Dica
 

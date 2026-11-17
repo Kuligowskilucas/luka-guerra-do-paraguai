@@ -40,4 +40,4 @@ position = Vector2(80, 279)
 position = Vector2(112, 311)
 
 [node name="Carta" parent="." unique_id=1520734981 instance=ExtResource("5_carta")]
-position = Vector2(504, 260)
+position = Vector2(35, 92)
