@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/tela_carta.gd" id="1_tela"]
+[ext_resource type="Texture2D" path="res://assets/ui/carta_papel.png" id="2_papel"]
+[ext_resource type="FontFile" path="res://assets/fontes/im_fell_english_sc.ttf" id="3_titulo"]
+[ext_resource type="FontFile" path="res://assets/fontes/im_fell_dw_pica.ttf" id="4_corpo"]
+[ext_resource type="FontFile" path="res://assets/fontes/nunito_semibold.ttf" id="5_luka"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pensamento"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.08, 0.07, 0.11, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.31, 0.43, 1)
+
+[node name="TelaCarta" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_tela")
+
+[node name="Fundo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Papel" type="TextureRect" parent="Fundo"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -128.0
+offset_top = 2.0
+offset_right = 128.0
+offset_bottom = 134.0
+grow_horizontal = 2
+texture = ExtResource("2_papel")
+
+[node name="Titulo" type="Label" parent="Fundo/Papel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 2.0
+offset_right = 248.0
+offset_bottom = 21.0
+theme_override_colors/font_color = Color(0.23, 0.14, 0.08, 1)
+theme_override_fonts/font = ExtResource("3_titulo")
+theme_override_font_sizes/font_size = 13
+text = "Carta Imperial"
+horizontal_alignment = 1
+
+[node name="Texto" type="Label" parent="Fundo/Papel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 26.0
+offset_right = 242.0
+offset_bottom = 100.0
+theme_override_colors/font_color = Color(0.23, 0.14, 0.08, 1)
+theme_override_fonts/font = ExtResource("4_corpo")
+theme_override_font_sizes/font_size = 10
+text = "Texto da carta"
+autowrap_mode = 3
+
+[node name="Data" type="Label" parent="Fundo/Papel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 100.0
+offset_top = 104.0
+offset_right = 242.0
+offset_bottom = 118.0
+theme_override_colors/font_color = Color(0.23, 0.14, 0.08, 1)
+theme_override_fonts/font = ExtResource("4_corpo")
+theme_override_font_sizes/font_size = 10
+text = "Rio de Janeiro, 1864."
+horizontal_alignment = 2
+
+[node name="CaixaPensamento" type="PanelContainer" parent="Fundo"]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -128.0
+offset_top = 137.0
+offset_right = 128.0
+offset_bottom = 157.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pensamento")
+
+[node name="Pensamento" type="RichTextLabel" parent="Fundo/CaixaPensamento"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/default_color = Color(0.9, 0.886, 0.843, 1)
+theme_override_fonts/normal_font = ExtResource("5_luka")
+theme_override_font_sizes/normal_font_size = 8
+bbcode_enabled = true
+text = "[color=#f0c85a]Luka:[/color] ..."
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="Fechar" type="Label" parent="Fundo"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -12.0
+offset_right = -3.0
+offset_bottom = -1.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.55, 0.51, 0.63, 1)
+theme_override_fonts/font = ExtResource("5_luka")
+theme_override_font_sizes/font_size = 8
+text = "[E] fechar"
+horizontal_alignment = 2

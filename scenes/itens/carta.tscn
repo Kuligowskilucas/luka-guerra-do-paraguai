@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/itens/carta.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://erilundo0y71" path="res://assets/tilesets/porao_tileset.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_carta"]
+radius = 16.0
+
+[node name="Carta" type="Area2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 16)
+texture = ExtResource("2_tex")
+region_enabled = true
+region_rect = Rect2(128, 64, 32, 32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 16)
+shape = SubResource("CircleShape2D_carta")
+
+[node name="Dica" type="Label" parent="."]
+offset_left = -8.0
+offset_top = -10.0
+offset_right = 8.0
+offset_bottom = 4.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "E"
+horizontal_alignment = 1

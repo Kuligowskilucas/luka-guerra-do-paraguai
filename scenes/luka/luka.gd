@@ -11,6 +11,7 @@ const TEXTURA_CARVAO := preload("res://assets/tilesets/porao_tileset.png")
 var facing := "down"
 var carvao_perto: Area2D = null   # carvão no chão ao alcance
 var carvao_na_mao: Area2D = null  # carvão que o Luka está segurando
+var carta_perto: Area2D = null   # carta no chão ao alcance
 var icone_carvao: Sprite2D
 
 
@@ -34,7 +35,9 @@ func _physics_process(_delta: float) -> void:
 	_update_animation(direction)
 
 	if Input.is_action_just_pressed("interagir"):
-		if carvao_na_mao:
+		if carta_perto:
+			carta_perto.ler(self)
+		elif carvao_na_mao:
 			_jogar_carvao()
 		elif carvao_perto:
 			_pegar_carvao()
