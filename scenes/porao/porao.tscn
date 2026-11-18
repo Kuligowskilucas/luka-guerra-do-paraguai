@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" path="res://scenes/itens/carvao.tscn" id="4_carvao"]
 [ext_resource type="PackedScene" path="res://scenes/itens/carta.tscn" id="5_carta"]
 [ext_resource type="PackedScene" path="res://scenes/mundo/escada.tscn" id="6_escada"]
+[ext_resource type="Script" path="res://scenes/conversa/conversa.gd" id="7_conversa"]
+[ext_resource type="PackedScene" path="res://scenes/conversa/npc.tscn" id="8_npc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/carvoeiros/bento.png" id="9_bento"]
+[ext_resource type="Texture2D" path="res://assets/sprites/carvoeiros/quim.png" id="10_quim"]
 
 [node name="Porao" type="Node2D" unique_id=296801901]
 y_sort_enabled = true
@@ -45,3 +49,45 @@ position = Vector2(35, 92)
 
 [node name="Escada" parent="." unique_id=873214509 instance=ExtResource("6_escada")]
 position = Vector2(272, 12)
+
+[node name="CaminhoSaidaConversa" type="Node2D" parent="."]
+
+[node name="PeDaEscada" type="Marker2D" parent="CaminhoSaidaConversa"]
+position = Vector2(272, 84)
+
+[node name="AltoDaEscada" type="Marker2D" parent="CaminhoSaidaConversa"]
+position = Vector2(272, 4)
+
+[node name="Conversa" type="Node2D" parent="." node_paths=PackedStringArray("caminho_saida")]
+y_sort_enabled = true
+position = Vector2(376, 88)
+script = ExtResource("7_conversa")
+roteiro = "Quim: Seu Bento, pra que botaram vigia aqui no porão?
+Bento: Por causa do dinheiro. Quatrocentos contos pro governo de Mato Grosso.
+Quim: Quatrocentos contos?! Quem leva isso tudo?
+Bento: O coronel lá de cima. Vai ser o presidente da província.
+Quim: Em Corrientes gritaram do cais pra gente: “Cuidado com os paraguaios!”
+Bento: Em agosto o López avisou: se o Brasil entrasse no Uruguai, ele ia tomar como ataque.
+Quim: E o Brasil entrou?
+Bento: Mês passado.
+Quim: E se eles vierem atrás da gente?
+Bento: Que nada. Hoje cedo o ministro do Brasil almoçou com o coronel em Assunção.
+Bento: Saímos em paz. Ninguém mexe com navio do Imperador.
+Bento: Bora subir. Última viagem do contrato, menino. Na volta, eu fico em terra."
+pensamento = "A Guerra do Paraguai ainda nem começou... e eles acham que tão seguros."
+mensagem_captura = "Os carvoeiros te viram!"
+caminho_saida = NodePath("../CaminhoSaidaConversa")
+
+[node name="Bento" parent="Conversa" instance=ExtResource("8_npc")]
+position = Vector2(-24, 0)
+folha = ExtResource("9_bento")
+facing = "right"
+cor_nome = Color(0.89, 0.66, 0.44, 1)
+posicao_cesto = Vector2(-18, 10)
+
+[node name="Quim" parent="Conversa" instance=ExtResource("8_npc")]
+position = Vector2(24, 0)
+folha = ExtResource("10_quim")
+facing = "left"
+cor_nome = Color(0.56, 0.78, 0.91, 1)
+posicao_cesto = Vector2(18, 10)

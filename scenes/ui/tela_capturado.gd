@@ -3,6 +3,9 @@ extends CanvasLayer
 ## Tempo do escurecimento da tela, em segundos.
 @export var duracao_fade := 0.8
 
+## Quem instancia a tela pode trocar a mensagem antes de colocá-la na cena.
+var mensagem := ""
+
 @onready var fundo: ColorRect = $Fundo
 @onready var centro: VBoxContainer = $Fundo/Centro
 @onready var botao: Button = $Fundo/Centro/Recomecar
@@ -10,6 +13,8 @@ extends CanvasLayer
 
 func _ready() -> void:
 	add_to_group("tela_capturado")
+	if mensagem != "":
+		($Fundo/Centro/Mensagem as Label).text = mensagem
 	get_tree().paused = true
 	botao.disabled = true
 	botao.pressed.connect(_recomecar)

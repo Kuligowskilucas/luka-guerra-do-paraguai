@@ -5,6 +5,8 @@ const TELA_CAPTURADO := preload("res://scenes/ui/tela_capturado.tscn")
 @export var velocidade := 35.0
 @export var espera := 1.0
 @export var patrulha: Node2D
+## Mensagem da tela de capturado quando ele pega o Luka.
+@export var mensagem_captura := "O vigia te viu!"
 
 @export_group("Visão")
 ## Até quantos pixels o guarda enxerga (1 tile = 32).
@@ -241,7 +243,9 @@ func _pegou_o_luka() -> void:
 	_animar(luka.global_position - global_position)  # vira para o Luka
 	_parar()
 	if get_tree().get_first_node_in_group("tela_capturado") == null:
-		get_tree().current_scene.add_child(TELA_CAPTURADO.instantiate())
+		var tela := TELA_CAPTURADO.instantiate()
+		tela.mensagem = mensagem_captura
+		get_tree().current_scene.add_child(tela)
 
 
 # --- Animação ------------------------------------------------------------

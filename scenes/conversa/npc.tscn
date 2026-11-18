@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/conversa/npc.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/carvoeiros/cesto.png" id="2_cesto"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_vazio"]
+animations = [{
+"frames": [],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
+size = Vector2(14, 20)
+
+[node name="Npc" type="CharacterBody2D"]
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_vazio")
+
+[node name="Cesto" type="Sprite2D" parent="."]
+position = Vector2(-18, 10)
+texture = ExtResource("2_cesto")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_npc")
