@@ -11,6 +11,7 @@ var texto := ""
 var data := ""
 var pensamento := ""
 var pode_fechar := false
+var _estava_pausado := false  # aberta pelo livro, o jogo continua pausado ao fechar
 
 @onready var fundo: ColorRect = $Fundo
 @onready var label_titulo: Label = %Titulo
@@ -21,6 +22,7 @@ var pode_fechar := false
 
 
 func _ready() -> void:
+	_estava_pausado = get_tree().paused
 	get_tree().paused = true
 	label_titulo.text = titulo
 	label_texto.text = texto
@@ -50,6 +52,6 @@ func _fechar() -> void:
 
 
 func _terminar() -> void:
-	get_tree().paused = false
+	get_tree().paused = _estava_pausado
 	fechada.emit()
 	queue_free()

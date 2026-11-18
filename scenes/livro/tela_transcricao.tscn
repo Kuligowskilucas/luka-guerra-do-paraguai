@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/livro/tela_transcricao.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fontes/nunito_semibold.ttf" id="2_fonte"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_painel"]
+content_margin_left = 7.0
+content_margin_top = 5.0
+content_margin_right = 7.0
+content_margin_bottom = 5.0
+bg_color = Color(0.08, 0.07, 0.11, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.31, 0.43, 1)
+
+[node name="TelaTranscricao" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_script")
+
+[node name="Fundo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Painel" type="PanelContainer" parent="Fundo"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 8.0
+offset_right = 296.0
+offset_bottom = 160.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_painel")
+
+[node name="Coluna" type="VBoxContainer" parent="Fundo/Painel"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Titulo" type="Label" parent="Fundo/Painel/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.941, 0.784, 0.353, 1)
+theme_override_fonts/font = ExtResource("2_fonte")
+theme_override_font_sizes/font_size = 8
+text = "Conversa"
+
+[node name="Detalhe" type="Label" parent="Fundo/Painel/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.604, 0.58, 0.659, 1)
+theme_override_fonts/font = ExtResource("2_fonte")
+theme_override_font_sizes/font_size = 7
+text = "Detalhe"
+
+[node name="Regua" type="ColorRect" parent="Fundo/Painel/Coluna"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.35, 0.31, 0.43, 1)
+
+[node name="Texto" type="RichTextLabel" parent="Fundo/Painel/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.9, 0.886, 0.843, 1)
+theme_override_constants/line_separation = 1
+theme_override_constants/paragraph_separation = 3
+theme_override_fonts/normal_font = ExtResource("2_fonte")
+theme_override_font_sizes/normal_font_size = 8
+bbcode_enabled = true
+text = "[color=#e3a870]Nome:[/color] fala"
+autowrap_mode = 3
+
+[node name="Dica" type="Label" parent="Fundo"]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 163.0
+offset_right = 296.0
+offset_bottom = 175.0
+theme_override_colors/font_color = Color(0.55, 0.51, 0.63, 1)
+theme_override_fonts/font = ExtResource("2_fonte")
+theme_override_font_sizes/font_size = 7
+text = "[W/S] rolar  ·  [E] voltar"
+horizontal_alignment = 2

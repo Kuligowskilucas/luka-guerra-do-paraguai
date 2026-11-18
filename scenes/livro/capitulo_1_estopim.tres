@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CapituloLivro" format=3]
+
+[ext_resource type="Script" path="res://scenes/livro/capitulo_livro.gd" id="1_capitulo"]
+[ext_resource type="Script" path="res://scenes/livro/trecho_livro.gd" id="2_trecho"]
+
+[sub_resource type="Resource" id="Resource_carta"]
+script = ExtResource("2_trecho")
+id = "carta"
+cabecalho = "Março de 1864"
+texto = "O coronel Carneiro de Campos é nomeado presidente de Mato Grosso e parte no vapor Marquês de Olinda."
+nota_luka = "eu tô no navio dele!!"
+fonte_nome = "Carta imperial"
+fonte_detalhe = "Rio de Janeiro, 11/03/1864"
+nome_curto = "a carta"
+
+[sub_resource type="Resource" id="Resource_conversa"]
+script = ExtResource("2_trecho")
+id = "conversa"
+cabecalho = "Agosto a outubro de 1864"
+texto = "O Paraguai avisa que vai reagir se o Brasil invadir o Uruguai. Em outubro, o Brasil invade."
+nota_luka = "o Quim tem a minha idade..."
+fonte_nome = "Conversa no porão"
+fonte_detalhe = "Bento e Quim, noite de 11/11/1864"
+nome_curto = "a conversa"
+
+[sub_resource type="Resource" id="Resource_captura"]
+script = ExtResource("2_trecho")
+id = "captura"
+cabecalho = "12 de novembro de 1864"
+texto = "O navio paraguaio Tacuarí captura o Marquês de Olinda no rio Paraguai. Começa a guerra."
+borrado = true
+
+[resource]
+script = ExtResource("1_capitulo")
+subtitulo = "Capítulo 1 · O estopim"
+titulo = "A Guerra do Paraguai"
+trechos = Array[ExtResource("2_trecho")]([SubResource("Resource_carta"), SubResource("Resource_conversa"), SubResource("Resource_captura")])

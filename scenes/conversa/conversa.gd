@@ -22,6 +22,9 @@ const COR_LUKA := Color("f0c85a")
 @export var aviso_murmurio := "(vozes abafadas)"
 ## Nó com Marker2D filhos: o caminho por onde eles vão embora no fim.
 @export var caminho_saida: Node2D
+## Trecho do livro que esta conversa faz voltar (o "Id" do trecho no capítulo).
+## Vazio = a conversa não aparece no livro.
+@export var id_livro := "conversa"
 
 @export_group("Escuta")
 ## Até aqui o Luka entende o que eles dizem (círculo azul forte no editor).
@@ -164,6 +167,7 @@ func _terminar() -> void:
 	_calar()
 	for npc in _personagens():
 		npc.mostrar_murmurio(false)
+	Livro.registrar(id_livro, {"tipo": "conversa", "falas": _falas_para_o_livro()})
 	ouvida.emit()
 
 	var pontos: Array[Vector2] = []
@@ -184,6 +188,19 @@ func _terminar() -> void:
 		_legenda.mostrar("Luka", COR_LUKA, pensamento.strip_edges())
 		await get_tree().create_timer(tempo_pensamento, false).timeout
 		_legenda.esconder()
+
+
+## Cópia das falas (nome, cor e texto) para o livro mostrar a transcrição.
+func _falas_para_o_livro() -> Array:
+	var copia := []
+	for fala in _falas:
+		var npc: Node = fala["npc"]
+		copia.append({
+			"nome": npc.nome if npc else fala["quem"],
+			"cor": (npc.cor_nome as Color).to_html(false) if npc else "ffffff",
+			"texto": fala["texto"],
+		})
+	return copia
 
 
 func _pegaram_o_luka() -> void:

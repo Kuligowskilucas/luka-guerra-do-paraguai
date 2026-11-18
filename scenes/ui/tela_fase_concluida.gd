@@ -28,5 +28,6 @@ func _liberar_botao() -> void:
 
 
 func _jogar_de_novo() -> void:
+	Livro.zerar()  # jogar de novo é começar do zero, com o livro apagado
 	get_tree().paused = false
 	get_tree().reload_current_scene()

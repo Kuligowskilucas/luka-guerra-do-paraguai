@@ -15,6 +15,11 @@ func _ready() -> void:
 	add_to_group("tela_capturado")
 	if mensagem != "":
 		($Fundo/Centro/Mensagem as Label).text = mensagem
+	# O livro não volta junto com a fase: avisa o que continua guardado nele
+	var guardado := Livro.resumo_guardado()
+	var linha_guardado := $Fundo/Centro/Guardado as Label
+	linha_guardado.visible = guardado != ""
+	linha_guardado.text = "O livro guardou: %s." % guardado
 	get_tree().paused = true
 	botao.disabled = true
 	botao.pressed.connect(_recomecar)

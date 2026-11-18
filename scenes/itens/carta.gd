@@ -12,6 +12,9 @@ const TELA_CARTA := preload("res://scenes/ui/tela_carta.tscn")
 @export var data := "Rio de Janeiro, 11 de Março de 1864"
 ## Comentário do Luka que aparece embaixo da carta. Deixe vazio para não mostrar.
 @export_multiline var pensamento := "Pera... esse cara tava no livro. O navio dele foi capturado no caminho. Eu tô nesse navio?"
+## Trecho do livro que esta carta faz voltar (o "Id" do trecho no capítulo).
+## Vazio = a carta não aparece no livro.
+@export var id_livro := "carta"
 
 @onready var dica: Label = $Dica
 
@@ -48,5 +51,13 @@ func ler(leitor: Node2D) -> void:
 
 
 func _guardar() -> void:
+	# O livro guarda uma cópia da carta para o Luka reler depois
+	Livro.registrar(id_livro, {
+		"tipo": "carta",
+		"titulo": titulo,
+		"texto": texto,
+		"data": data,
+		"pensamento": pensamento,
+	})
 	lida.emit()
 	queue_free()  # o Luka guardou a carta no bolso
