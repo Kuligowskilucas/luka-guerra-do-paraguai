@@ -3,7 +3,8 @@ extends CharacterBody2D
 const TELA_CAPTURADO := preload("res://scenes/ui/tela_capturado.tscn")
 
 @export var velocidade := 35.0
-@export var espera := 1.0
+## Nó com os pontos da patrulha, na ordem em que ele anda.
+## A pausa de cada ponto fica no próprio ponto (scenes/guarda/ponto_patrulha.gd).
 @export var patrulha: Node2D
 ## Mensagem da tela de capturado quando ele pega o Luka.
 @export var mensagem_captura := "O vigia te viu!"
@@ -30,11 +31,21 @@ const TELA_CAPTURADO := preload("res://scenes/ui/tela_capturado.tscn")
 
 enum Estado { PATRULHA, INVESTIGANDO, PROCURANDO }
 
+## Parado nos pontos, ele gira no sentido do relógio.
+const GIRO := ["up", "right", "down", "left"]
+## Segurança: tentando andar sem sair do lugar por mais que isso, ele desiste do alvo.
+## Com a navegação quase não deve acontecer.
+const TEMPO_TRAVADO := 1.0
+
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var agente: NavigationAgent2D = $NavigationAgent2D
 
 var pontos: Array[Vector2] = []
-var indice := 0
-var tempo_parado := 0.0
+var pausas: Array[float] = []
+var indice := 0              # ponto para onde ele vai (ou onde está parado)
+var pausa_total := 0.0       # duração da pausa atual
+var pausa_restante := 0.0    # quanto falta da pausa atual
+var olhar_da_pausa := "down" # para onde ele olhava quando chegou no ponto
 var facing := "down"
 var luka: CharacterBody2D
 var viu := false
@@ -51,14 +62,19 @@ var ultimo_visto := Vector2.ZERO
 func _ready() -> void:
 	add_to_group("guardas")
 	luka = get_tree().get_first_node_in_group("jogador")
+	# Linha do caminho dele só com Depurar → Navegação Visível (senão entrega a rota)
+	agente.debug_enabled = get_tree().debug_navigation_hint
 	_criar_balao()
 	if patrulha:
 		for filho in patrulha.get_children():
 			if filho is Node2D:
 				pontos.append(filho.global_position)
+				pausas.append(float(filho.get("pausa")) if "pausa" in filho else 0.0)
 	if pontos.size() > 0:
+		# Começa no primeiro ponto, fazendo a pausa dele
 		global_position = pontos[0]
-		indice = 1 % pontos.size()
+		indice = 0
+		_chegou_no_ponto()
 
 
 func _physics_process(delta: float) -> void:
@@ -114,28 +130,47 @@ func _atualizar_balao() -> void:
 # --- Patrulha ------------------------------------------------------------
 
 func _patrulhar(delta: float) -> void:
-	if pontos.size() < 2:
+	if pontos.is_empty():
 		_parar()
 		return
 
-	if tempo_parado > 0.0:
-		tempo_parado -= delta
+	if pausa_restante > 0.0:
+		pausa_restante -= delta
+		_olhar_em_volta()
 		_parar()
+		if pausa_restante <= 0.0:
+			_proximo_ponto()
 		return
 
-	var alvo := pontos[indice]
-	var ate_alvo := alvo - global_position
+	if _andar(velocidade, delta):
+		_chegou_no_ponto()
 
-	if ate_alvo.length() <= velocidade * delta:
-		global_position = alvo
+
+func _chegou_no_ponto() -> void:
+	var pausa := pausas[indice]
+	if pausa > 0.0:
+		pausa_total = pausa
+		pausa_restante = pausa
+		olhar_da_pausa = facing
+		_parar()
+	else:
+		_proximo_ponto()
+
+
+func _proximo_ponto() -> void:
+	pausa_restante = 0.0
+	if pontos.size() > 1:
 		indice = (indice + 1) % pontos.size()
-		tempo_parado = espera
-		_parar()
-		return
+	_ir_para(pontos[indice])
 
-	velocity = ate_alvo.normalized() * velocidade
-	move_and_slide()
-	_animar(velocity)
+
+## A pausa é dividida em 4: ele olha para cada lado uma vez, girando no sentido
+## do relógio a partir de onde chegou olhando.
+func _olhar_em_volta() -> void:
+	var decorrido := pausa_total - pausa_restante
+	var passo := mini(int(decorrido / (pausa_total / 4.0)), 3)
+	var inicio := maxi(GIRO.find(olhar_da_pausa), 0)
+	facing = GIRO[(inicio + passo) % GIRO.size()]
 
 
 # --- Barulho -------------------------------------------------------------
@@ -149,29 +184,16 @@ func ouvir_barulho(posicao: Vector2, ignorar_distancia := false) -> void:
 		return
 	estado = Estado.INVESTIGANDO
 	ponto_barulho = posicao
-	travado = 0.0
-	tempo_parado = 0.0
+	pausa_restante = 0.0  # se estava parado num ponto, refaz a pausa quando voltar
+	_ir_para(posicao)
 
 
 func _investigar(delta: float) -> void:
-	var ate_barulho := ponto_barulho - global_position
-
-	# Chegou, ou ficou preso numa caixa no caminho: olha em volta dali mesmo
-	if ate_barulho.length() < 10.0 or travado > 0.5:
+	# Chegou (ou o mais perto que dá para chegar): olha em volta dali
+	if _andar(velocidade_investigando, delta):
 		estado = Estado.PROCURANDO
 		tempo_estado = tempo_procurando
 		_parar()
-		return
-
-	var antes := global_position
-	velocity = ate_barulho.normalized() * velocidade_investigando
-	move_and_slide()
-	_animar(velocity)
-
-	if global_position.distance_to(antes) < velocidade_investigando * delta * 0.3:
-		travado += delta
-	else:
-		travado = 0.0
 
 
 func _procurar(delta: float) -> void:
@@ -183,6 +205,8 @@ func _procurar(delta: float) -> void:
 
 	if tempo_estado <= 0.0:
 		estado = Estado.PATRULHA
+		if not pontos.is_empty():
+			_ir_para(pontos[indice])  # volta para o ponto para onde ia
 
 
 func _criar_balao() -> void:
@@ -246,6 +270,46 @@ func _pegou_o_luka() -> void:
 		var tela := TELA_CAPTURADO.instantiate()
 		tela.mensagem = mensagem_captura
 		get_tree().current_scene.add_child(tela)
+
+
+# --- Navegação -----------------------------------------------------------
+
+func _ir_para(alvo: Vector2) -> void:
+	agente.target_position = alvo
+	travado = 0.0
+
+
+## Anda um passo pelo caminho da navegação, desviando das caixas.
+## Devolve true quando chegou (ou quando desistiu por estar travado).
+func _andar(vel: float, delta: float) -> bool:
+	if agente.is_navigation_finished():
+		_parar()
+		return true
+
+	var proximo := agente.get_next_path_position()
+	if agente.get_current_navigation_path().is_empty():
+		# Fase sem malha de navegação (ou ainda carregando): vai em linha reta
+		proximo = agente.target_position
+		if global_position.distance_to(proximo) <= agente.target_desired_distance:
+			_parar()
+			return true
+
+	var direcao := global_position.direction_to(proximo)
+	var antes := global_position
+	velocity = direcao * vel
+	move_and_slide()
+	if direcao != Vector2.ZERO:
+		_animar(direcao)
+
+	if global_position.distance_to(antes) < vel * delta * 0.3:
+		travado += delta
+		if travado >= TEMPO_TRAVADO:
+			travado = 0.0
+			_parar()
+			return true
+	else:
+		travado = 0.0
+	return false
 
 
 # --- Animação ------------------------------------------------------------

@@ -123,3 +123,8 @@ animation = &"walk_up"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=348060485]
 position = Vector2(1.5, -1.5)
 shape = SubResource("RectangleShape2D_guarda")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 1.0
+target_desired_distance = 4.0
+path_max_distance = 48.0

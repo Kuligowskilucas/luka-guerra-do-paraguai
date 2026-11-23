@@ -150,6 +150,9 @@ func sair(pontos: Array[Vector2], velocidade: float) -> void:
 	_balao.visible = false
 	_murmurio.visible = false
 	($CollisionShape2D as CollisionShape2D).set_deferred("disabled", true)
+	# Saiu do caminho: a malha do vigia deixa de desviar dele
+	remove_from_group("obstaculos_navegacao")
+	get_tree().call_group("navegacao", "refazer")
 
 	var cesto := get_node_or_null("Cesto") as Node2D
 	if cesto:

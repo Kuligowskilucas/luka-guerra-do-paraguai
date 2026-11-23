@@ -10,6 +10,11 @@
 [ext_resource type="PackedScene" path="res://scenes/conversa/npc.tscn" id="8_npc"]
 [ext_resource type="Texture2D" path="res://assets/sprites/carvoeiros/bento.png" id="9_bento"]
 [ext_resource type="Texture2D" path="res://assets/sprites/carvoeiros/quim.png" id="10_quim"]
+[ext_resource type="Script" path="res://scenes/mundo/navegacao.gd" id="11_navegacao"]
+[ext_resource type="Script" path="res://scenes/guarda/patrulha.gd" id="12_patrulha"]
+[ext_resource type="Script" path="res://scenes/guarda/ponto_patrulha.gd" id="13_ponto"]
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_porao"]
 
 [node name="Porao" type="Node2D" unique_id=296801901]
 y_sort_enabled = true
@@ -23,19 +28,43 @@ y_sort_enabled = true
 tile_map_data = PackedByteArray("AAACAAAAAAAHAAAAAAAQAAAAAAABAAIAAAACAAIAAAAEAAEAAAACAAMAAAACAAEAAAACAAQAAAACAAEAAAADAAIAAAACAAEAAAADAAMAAAAFAAEAAAAAAAUAAAADAAEAAAABAAUAAAAGAAEAAAAFAAIAAAACAAEAAAABAAgAAAAHAAEAAAAGAAgAAAAAAAIAAAAIAAQAAAAFAAEAAAAHAAQAAAAFAAEAAAAJAAUAAAAFAAEAAAAJAAQAAAACAAEAAAAIAAUAAAAEAAEAAAAHAAUAAAAGAAEAAAANAAMAAAAFAAEAAAANAAIAAAACAAEAAAAOAAIAAAAEAAEAAAAPAAIAAAAGAAEAAAAQAAcAAAACAAEAAAAOAAcAAAACAAEAAAAPAAcAAAAEAAEAAAAQAAYAAAAGAAEAAAATAAYAAAAAAAIAAAAOAAgAAAAFAAEAAAAMAAgAAAAFAAEAAAA=")
 tile_set = ExtResource("1_7j662")
 
+[node name="Navegacao" type="NavigationRegion2D" parent="."]
+navigation_polygon = SubResource("NavigationPolygon_porao")
+script = ExtResource("11_navegacao")
+
 [node name="Luka" parent="." unique_id=641269993 instance=ExtResource("2_eokdq")]
 position = Vector2(559, 271)
 
 [node name="PatrulhaGuarda" type="Node2D" parent="." unique_id=784377634]
+z_index = 10
+script = ExtResource("12_patrulha")
 
-[node name="PontoA" type="Marker2D" parent="PatrulhaGuarda" unique_id=752768200]
-position = Vector2(144, 208)
+[node name="Ponto1" type="Marker2D" parent="PatrulhaGuarda"]
+position = Vector2(144, 112)
+script = ExtResource("13_ponto")
+pausa = 3.0
 
-[node name="PontoB" type="Marker2D" parent="PatrulhaGuarda" unique_id=355813243]
-position = Vector2(464, 208)
+[node name="Ponto2" type="Marker2D" parent="PatrulhaGuarda"]
+position = Vector2(80, 240)
+script = ExtResource("13_ponto")
+
+[node name="Ponto3" type="Marker2D" parent="PatrulhaGuarda"]
+position = Vector2(432, 240)
+script = ExtResource("13_ponto")
+pausa = 2.0
+
+[node name="Ponto4" type="Marker2D" parent="PatrulhaGuarda"]
+position = Vector2(464, 112)
+script = ExtResource("13_ponto")
+pausa = 2.0
+
+[node name="Ponto5" type="Marker2D" parent="PatrulhaGuarda"]
+position = Vector2(272, 112)
+script = ExtResource("13_ponto")
+pausa = 2.0
 
 [node name="Guarda" parent="." unique_id=1688628369 node_paths=PackedStringArray("patrulha") instance=ExtResource("3_guarda")]
-position = Vector2(144, 208)
+position = Vector2(144, 112)
 patrulha = NodePath("../PatrulhaGuarda")
 
 [node name="Carvao" parent="." unique_id=1066128037 instance=ExtResource("4_carvao")]

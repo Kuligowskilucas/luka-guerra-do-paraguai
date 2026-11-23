@@ -14,7 +14,7 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
 size = Vector2(14, 20)
 
-[node name="Npc" type="CharacterBody2D"]
+[node name="Npc" type="CharacterBody2D" groups=["obstaculos_navegacao"]]
 script = ExtResource("1_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
