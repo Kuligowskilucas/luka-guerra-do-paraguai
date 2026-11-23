@@ -5,8 +5,13 @@ extends Node2D
 ## igual ao nome usado no roteiro. As falas só avançam com o Luka dentro do círculo
 ## de escuta e com ninguém desconfiado. Se alguém vê o Luka, é captura.
 ## No fim, eles vão embora pelo caminho_saida e o Luka comenta o que ouviu.
+## Com "comeca_ativa" desligado, eles começam fora da cena e só aparecem com chegar():
+## descem pelo caminho_saida ao contrário até o lugar de cada um.
 
 signal ouvida  ## A conversa chegou ao fim (para o livro registrar).
+## Mais uma fala foi ouvida inteira (indice = a próxima). A fase guarda isso para a
+## conversa continuar de onde parou se o Luka for pego.
+signal avancou(indice: int)
 
 const TELA_CAPTURADO := preload("res://scenes/ui/tela_capturado.tscn")
 const LEGENDA := preload("res://scenes/ui/legenda.tscn")
@@ -25,6 +30,9 @@ const COR_LUKA := Color("f0c85a")
 ## Trecho do livro que esta conversa faz voltar (o "Id" do trecho no capítulo).
 ## Vazio = a conversa não aparece no livro.
 @export var id_livro := "conversa"
+## Desligado = os personagens começam fora da cena e só aparecem com chegar()
+## (no porão, depois que o Luka lê a carta).
+@export var comeca_ativa := true
 
 @export_group("Escuta")
 ## Até aqui o Luka entende o que eles dizem (círculo azul forte no editor).
@@ -44,11 +52,11 @@ const COR_LUKA := Color("f0c85a")
 @export var tempo_por_letra := 0.045
 ## Segundos que o pensamento do Luka fica na tela.
 @export var tempo_pensamento := 4.5
-## Segundos entre um personagem sair e o próximo ir atrás.
+## Segundos entre um personagem sair (ou chegar) e o próximo ir atrás.
 @export var intervalo_saida := 0.6
 @export var velocidade_saida := 40.0
 
-enum Estado { CONVERSANDO, SAINDO, ACABOU }
+enum Estado { ESPERANDO, CHEGANDO, CONVERSANDO, SAINDO, ACABOU }
 
 var estado := Estado.CONVERSANDO
 var indice := 0           # fala atual
@@ -57,6 +65,7 @@ var _tempo_fala := 0.0
 var _luka: Node2D
 var _legenda: Node
 var _falante: Node = null
+var _faltam_chegar := 0
 
 
 func _ready() -> void:
@@ -67,10 +76,16 @@ func _ready() -> void:
 	add_child(_legenda)
 	if _falas.is_empty():
 		estado = Estado.ACABOU
+	elif not comeca_ativa:
+		estado = Estado.ESPERANDO
+		for npc in _personagens():
+			npc.ausente()
 
 
 func _physics_process(delta: float) -> void:
-	if Engine.is_editor_hint() or estado != Estado.CONVERSANDO:
+	if Engine.is_editor_hint():
+		return
+	if estado != Estado.CONVERSANDO and estado != Estado.CHEGANDO:
 		return
 	if _luka == null:
 		_luka = get_tree().get_first_node_in_group("jogador")
@@ -85,6 +100,8 @@ func _physics_process(delta: float) -> void:
 			return
 		if npc.suspeita > 0.0:
 			desconfiado = true
+	if estado == Estado.CHEGANDO:
+		return  # descendo: enxergam, mas ainda não conversam
 
 	# 2. O Luka está perto o bastante para entender?
 	var distancia := global_position.distance_to(_luka.global_position)
@@ -108,8 +125,61 @@ func _physics_process(delta: float) -> void:
 	if _tempo_fala >= tempo_base + tempo_por_letra * texto.length():
 		_tempo_fala = 0.0
 		indice += 1
+		avancou.emit(indice)
 		if indice >= _falas.size():
 			_terminar()
+
+
+## Os personagens descem pelo caminho_saida ao contrário, um atrás do outro, até o
+## lugar de cada um. Quando todos chegam, a conversa começa.
+func chegar() -> void:
+	if estado != Estado.ESPERANDO:
+		return
+	estado = Estado.CHEGANDO
+	var pontos := _pontos_do_caminho()
+	pontos.reverse()
+	var lista := _personagens()
+	_faltam_chegar = lista.size()
+	for i in lista.size():
+		_chegar_um(lista[i], pontos)
+		if i < lista.size() - 1:
+			await create_tween().tween_interval(intervalo_saida).finished
+
+
+func _chegar_um(npc: Node, pontos: Array[Vector2]) -> void:
+	await npc.chegar(pontos, velocidade_saida)
+	_faltam_chegar -= 1
+	if _faltam_chegar <= 0 and estado == Estado.CHEGANDO:
+		estado = Estado.CONVERSANDO
+
+
+## A conversa já tinha começado antes de o Luka ser pego: eles já estão no lugar e
+## continuam da fala onde pararam.
+func comecar_do(indice_salvo: int) -> void:
+	if _falas.is_empty():
+		return
+	indice = clampi(indice_salvo, 0, _falas.size() - 1)
+	_tempo_fala = 0.0
+	for npc in _personagens():
+		npc.no_lugar()
+	estado = Estado.CONVERSANDO
+
+
+## A conversa já foi ouvida inteira: eles já subiram.
+func ja_acabou() -> void:
+	estado = Estado.ACABOU
+	_calar()
+	for npc in _personagens():
+		npc.ausente()
+
+
+func _pontos_do_caminho() -> Array[Vector2]:
+	var pontos: Array[Vector2] = []
+	if caminho_saida:
+		for marcador in caminho_saida.get_children():
+			if marcador is Node2D:
+				pontos.append(marcador.global_position)
+	return pontos
 
 
 func _personagens() -> Array[Node]:
@@ -170,23 +240,19 @@ func _terminar() -> void:
 	Livro.registrar(id_livro, {"tipo": "conversa", "falas": _falas_para_o_livro()})
 	ouvida.emit()
 
-	var pontos: Array[Vector2] = []
-	if caminho_saida:
-		for marcador in caminho_saida.get_children():
-			if marcador is Node2D:
-				pontos.append(marcador.global_position)
+	var pontos := _pontos_do_caminho()
 	var lista := _personagens()
 	for i in lista.size():
 		if i < lista.size() - 1:
 			lista[i].sair(pontos, velocidade_saida)  # sem esperar: o próximo vai logo atrás
-			await get_tree().create_timer(intervalo_saida, false).timeout
+			await create_tween().tween_interval(intervalo_saida).finished
 		else:
 			await lista[i].sair(pontos, velocidade_saida)
 	estado = Estado.ACABOU
 
 	if pensamento.strip_edges() != "":
 		_legenda.mostrar("Luka", COR_LUKA, pensamento.strip_edges())
-		await get_tree().create_timer(tempo_pensamento, false).timeout
+		await create_tween().tween_interval(tempo_pensamento).finished
 		_legenda.esconder()
 
 

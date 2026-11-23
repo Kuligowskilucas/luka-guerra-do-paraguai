@@ -15,6 +15,9 @@ var capitulo: CapituloLivro = preload("res://scenes/livro/capitulo_1_estopim.tre
 var descobertos := {}
 ## ids que o jogador já viu aparecer no livro: a tinta só se espalha uma vez.
 var vistos := {}
+## O que a fase já fez e tem que continuar feito depois que o Luka é pego
+## (a queda já aconteceu, em que fala a conversa parou...). Zera junto com o livro.
+var memoria := {}
 
 var _aviso: Node
 
@@ -44,6 +47,15 @@ func foi_descoberto(id: String) -> bool:
 	return descobertos.has(id)
 
 
+## Guarda um pedaço do estado da fase (ver "memoria").
+func lembrar(chave: String, valor: Variant) -> void:
+	memoria[chave] = valor
+
+
+func lembrado(chave: String, padrao: Variant = null) -> Variant:
+	return memoria.get(chave, padrao)
+
+
 ## Só abre durante o jogo: com o Luka na cena e nenhuma outra tela aberta.
 func pode_abrir() -> bool:
 	var arvore := get_tree()
@@ -71,4 +83,5 @@ func resumo_guardado() -> String:
 func zerar() -> void:
 	descobertos.clear()
 	vistos.clear()
+	memoria.clear()
 	_aviso.esconder()

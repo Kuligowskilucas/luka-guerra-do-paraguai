@@ -1,6 +1,8 @@
 @tool
 extends CharacterBody2D
 ## Personagem que fica parado conversando (os carvoeiros do porão).
+## Pode começar fora da cena (ausente), descer até o lugar dele (chegar), já estar
+## no lugar (no_lugar) e ir embora (sair). O lugar dele é onde ele está na cena.
 ## Monta as animações sozinho a partir da folha de sprites, no mesmo layout do Luka:
 ## linhas = baixo, cima, esquerda, direita; 3 quadros de 32x32 por linha.
 ## No editor, desenha o personagem e o cone de visão (o cone não aparece no jogo).
@@ -40,6 +42,12 @@ const LINHAS := {"down": 0, "up": 1, "left": 2, "right": 3}
 	set(valor):
 		angulo_visao = valor
 		queue_redraw()
+## Gira o cone a partir de onde ele olha, em graus (positivo = sentido do relógio).
+## Ex.: olhando para a esquerda com 45, ele vigia a diagonal de cima.
+@export_range(-90, 90, 5) var giro_visao := 0.0:
+	set(valor):
+		giro_visao = valor
+		queue_redraw()
 ## Segundos vendo o Luka na borda da visão até pegar. De pertinho, cai pela metade.
 @export var tempo_deteccao := 0.7
 ## Quanto da desconfiança some por segundo quando o Luka sai da visão.
@@ -52,6 +60,8 @@ var _pegou := false
 var _relogio := 0.0
 var _balao: Label        # "?" e "!"
 var _murmurio: Label     # "..." quando o Luka está longe demais para entender
+var posicao_casa := Vector2.ZERO  # o lugar dele na cena (onde trabalha)
+var _facing_casa := "down"
 
 
 func _ready() -> void:
@@ -60,6 +70,8 @@ func _ready() -> void:
 		return
 	if nome == "":
 		nome = name
+	posicao_casa = global_position
+	_facing_casa = facing
 	_montar_animacoes()
 	_criar_baloes()
 
@@ -108,15 +120,15 @@ func _consegue_ver(luka: Node2D) -> bool:
 
 
 func _direcao_do_olhar() -> Vector2:
+	var base := Vector2.DOWN
 	match facing:
 		"up":
-			return Vector2.UP
+			base = Vector2.UP
 		"left":
-			return Vector2.LEFT
+			base = Vector2.LEFT
 		"right":
-			return Vector2.RIGHT
-		_:
-			return Vector2.DOWN
+			base = Vector2.RIGHT
+	return base.rotated(deg_to_rad(giro_visao))
 
 
 func _pegou_o_luka(luka: Node2D) -> void:
@@ -141,6 +153,78 @@ func _atualizar_balao() -> void:
 func mostrar_murmurio(sim: bool) -> void:
 	if _murmurio:
 		_murmurio.visible = sim and not _pegou
+
+
+## Fora da cena: invisível, sem colisão e sem visão (ainda não desceu, ou já subiu).
+func ausente() -> void:
+	visible = false
+	visao_ligada = false
+	falando = false
+	if _balao:
+		_balao.visible = false
+	if _murmurio:
+		_murmurio.visible = false
+	($CollisionShape2D as CollisionShape2D).set_deferred("disabled", true)
+	remove_from_group("obstaculos_navegacao")
+	get_tree().call_group("navegacao", "refazer")
+
+
+## Já está no lugar dele, trabalhando (o Luka foi pego depois que eles desceram).
+func no_lugar() -> void:
+	global_position = posicao_casa
+	modulate.a = 1.0
+	visible = true
+	visao_ligada = true
+	_pegou = false
+	suspeita = 0.0
+	facing = _facing_casa
+	var cesto := get_node_or_null("Cesto") as Node2D
+	if cesto:
+		cesto.position = posicao_cesto
+	($CollisionShape2D as CollisionShape2D).set_deferred("disabled", false)
+	add_to_group("obstaculos_navegacao")
+	get_tree().call_group("navegacao", "refazer")
+
+
+## Aparece no primeiro ponto, desce pelo caminho com o cesto e vai até o lugar
+## dele. Enxerga enquanto anda. Dá para usar com await.
+func chegar(pontos: Array[Vector2], velocidade: float) -> void:
+	_pegou = false
+	suspeita = 0.0
+	falando = false
+	visao_ligada = true
+	var forma := $CollisionShape2D as CollisionShape2D
+	forma.set_deferred("disabled", true)  # andando, ele não empurra ninguém
+	if not pontos.is_empty():
+		global_position = pontos[0]
+	modulate.a = 0.0
+	visible = true
+	var cesto := get_node_or_null("Cesto") as Node2D
+	if cesto:
+		cesto.position = Vector2(signf(posicao_cesto.x) * 10.0, 3.0)  # carregando
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
+
+	var caminho: Array[Vector2] = pontos.slice(1)
+	caminho.append(posicao_casa)
+	for ponto in caminho:
+		if _pegou:
+			return  # viu o Luka no caminho: a tela de capturado já pausou tudo
+		var distancia := global_position.distance_to(ponto)
+		if distancia < 1.0:
+			continue
+		_animar(ponto - global_position)
+		var andar := create_tween()
+		andar.tween_property(self, "global_position", ponto, distancia / velocidade)
+		await andar.finished
+	if _pegou:
+		return
+
+	facing = _facing_casa
+	if cesto:
+		create_tween().tween_property(cesto, "position", posicao_cesto, 0.3)
+	forma.set_deferred("disabled", false)
+	add_to_group("obstaculos_navegacao")
+	get_tree().call_group("navegacao", "refazer")
 
 
 ## Pega o cesto, anda pelos pontos e some. Dá para usar com await.

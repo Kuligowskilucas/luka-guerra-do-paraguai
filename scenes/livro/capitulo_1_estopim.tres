@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="CapituloLivro" format=3]
+[gd_resource type="Resource" script_class="CapituloLivro" format=3 uid="uid://bdmh7ysxvtrdy"]
 
-[ext_resource type="Script" path="res://scenes/livro/capitulo_livro.gd" id="1_capitulo"]
-[ext_resource type="Script" path="res://scenes/livro/trecho_livro.gd" id="2_trecho"]
+[ext_resource type="Script" uid="uid://buoei1647fock" path="res://scenes/livro/capitulo_livro.gd" id="1_capitulo"]
+[ext_resource type="Script" uid="uid://cd0e7nnetca4e" path="res://scenes/livro/trecho_livro.gd" id="2_trecho"]
 
 [sub_resource type="Resource" id="Resource_carta"]
 script = ExtResource("2_trecho")

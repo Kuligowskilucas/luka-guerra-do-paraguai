@@ -20,6 +20,10 @@ const TELA_CARTA := preload("res://scenes/ui/tela_carta.tscn")
 
 
 func _ready() -> void:
+	# Já lida antes de o Luka ser pego: está no bolso dele (e no livro), não no chão
+	if id_livro != "" and Livro.foi_descoberto(id_livro):
+		queue_free()
+		return
 	dica.visible = false
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)

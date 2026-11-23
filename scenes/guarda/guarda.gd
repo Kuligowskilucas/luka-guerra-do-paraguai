@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const TELA_CAPTURADO := preload("res://scenes/ui/tela_capturado.tscn")
+const LEGENDA := preload("res://scenes/ui/legenda.tscn")
 
 @export var velocidade := 35.0
 ## Nó com os pontos da patrulha, na ordem em que ele anda.
@@ -28,6 +29,11 @@ const TELA_CAPTURADO := preload("res://scenes/ui/tela_capturado.tscn")
 @export var velocidade_investigando := 45.0
 ## Segundos olhando em volta no lugar do barulho antes de voltar à patrulha.
 @export var tempo_procurando := 2.5
+
+@export_group("Fala")
+## Nome e cor do vigia na legenda quando ele fala (o "Quem tá aí?!").
+@export var nome_fala := "Vigia"
+@export var cor_fala := Color(0.55, 0.72, 0.95)
 
 enum Estado { PATRULHA, INVESTIGANDO, PROCURANDO }
 
@@ -57,6 +63,7 @@ var balao: Label
 var suspeita := 0.0        # 0 = tranquilo, 1 = pegou
 var vendo := false
 var ultimo_visto := Vector2.ZERO
+var _legenda: Node
 
 
 func _ready() -> void:
@@ -144,6 +151,26 @@ func _patrulhar(delta: float) -> void:
 
 	if _andar(velocidade, delta):
 		_chegou_no_ponto()
+
+
+## Começa (ou recomeça) a patrulha num outro ponto (0 = primeiro), fazendo a pausa dele.
+func comecar_no_ponto(i: int) -> void:
+	if pontos.is_empty():
+		return
+	indice = clampi(i, 0, pontos.size() - 1)
+	global_position = pontos[indice]
+	estado = Estado.PATRULHA
+	_chegou_no_ponto()
+
+
+## Mostra uma fala do vigia embaixo da tela por alguns segundos.
+func gritar(texto: String, duracao := 2.5) -> void:
+	if _legenda == null:
+		_legenda = LEGENDA.instantiate()
+		add_child(_legenda)
+	_legenda.mostrar(nome_fala, cor_fala, texto)
+	await create_tween().tween_interval(duracao).finished
+	_legenda.esconder()
 
 
 func _chegou_no_ponto() -> void:
