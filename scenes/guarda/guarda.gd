@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 const TELA_CAPTURADO := preload("res://scenes/ui/tela_capturado.tscn")
 const LEGENDA := preload("res://scenes/ui/legenda.tscn")
+const SEM_SOMBRA := preload("res://assets/luz/sem_sombra.tres")
 
 @export var velocidade := 35.0
 ## Nó com os pontos da patrulha, na ordem em que ele anda.
@@ -37,6 +38,9 @@ const LEGENDA := preload("res://scenes/ui/legenda.tscn")
 
 enum Estado { PATRULHA, INVESTIGANDO, PROCURANDO }
 
+## Onde fica a mão do lampião para cada lado que ele olha (o fuzil fica na outra).
+const MAO_LAMPIAO := {"down": Vector2(6, 3), "up": Vector2(-7, 3), "left": Vector2(-3, 4), "right": Vector2(3, 4)}
+
 ## Parado nos pontos, ele gira no sentido do relógio.
 const GIRO := ["up", "right", "down", "left"]
 ## Segurança: tentando andar sem sair do lugar por mais que isso, ele desiste do alvo.
@@ -45,6 +49,8 @@ const TEMPO_TRAVADO := 1.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var agente: NavigationAgent2D = $NavigationAgent2D
+## Lampião na mão: ilumina em volta dele sem mostrar para onde olha (item 5, 24/11).
+@onready var lampiao: Node2D = get_node_or_null("Lampiao")
 
 var pontos: Array[Vector2] = []
 var pausas: Array[float] = []
@@ -64,6 +70,7 @@ var suspeita := 0.0        # 0 = tranquilo, 1 = pegou
 var vendo := false
 var ultimo_visto := Vector2.ZERO
 var _legenda: Node
+var _balanco := 0.0
 
 
 func _ready() -> void:
@@ -85,6 +92,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_balancar_lampiao(delta)
 	if viu:
 		return
 
@@ -243,6 +251,7 @@ func _criar_balao() -> void:
 	balao.add_theme_color_override("font_outline_color", Color.BLACK)
 	balao.add_theme_constant_override("outline_size", 3)
 	balao.position = Vector2(-3, -34)
+	balao.material = SEM_SOMBRA  # o "?" não escurece com o porão
 	balao.visible = false
 	add_child(balao)
 
@@ -354,3 +363,15 @@ func _animar(direcao: Vector2) -> void:
 	else:
 		facing = "down" if direcao.y > 0 else "up"
 	sprite.play("walk_" + facing)
+
+
+## O lampião vai na mão do lado sem o fuzil e balança enquanto ele anda.
+func _balancar_lampiao(delta: float) -> void:
+	if lampiao == null:
+		return
+	lampiao.position = MAO_LAMPIAO.get(facing, MAO_LAMPIAO["down"])
+	if velocity.length() > 1.0:
+		_balanco += delta * 9.0
+		lampiao.rotation = sin(_balanco) * 0.3
+	else:
+		lampiao.rotation = lerpf(lampiao.rotation, 0.0, minf(delta * 6.0, 1.0))

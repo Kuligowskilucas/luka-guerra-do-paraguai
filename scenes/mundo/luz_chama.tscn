@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/mundo/luz_chama.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/luz/luz_chama.tres" id="2_luz"]
+
+[node name="LuzChama" type="PointLight2D"]
+color = Color(1, 0.74, 0.42, 1)
+energy = 0.9
+texture = ExtResource("2_luz")
+texture_scale = 1.8
+script = ExtResource("1_script")

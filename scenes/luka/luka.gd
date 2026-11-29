@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 const SPEED := 60.0
 const TEXTURA_CARVAO := preload("res://assets/tilesets/porao_tileset.png")
+const SEM_SOMBRA := preload("res://assets/luz/sem_sombra.tres")
 
 ## Distância máxima do arremesso do carvão, em pixels (1 tile = 32).
 @export var alcance_jogada := 96.0
@@ -24,6 +25,7 @@ func _ready() -> void:
 	icone_carvao.region_enabled = true
 	icone_carvao.region_rect = Rect2(170, 80, 14, 14)
 	icone_carvao.position = Vector2(0, -22)
+	icone_carvao.material = SEM_SOMBRA  # não escurece com o porão
 	icone_carvao.visible = false
 	add_child(icone_carvao)
 

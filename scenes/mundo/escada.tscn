@@ -2,12 +2,15 @@
 
 [ext_resource type="Script" path="res://scenes/mundo/escada.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/escotilha/escotilha.png" id="2_escotilha"]
+[ext_resource type="Texture2D" path="res://assets/luz/luz_chama.tres" id="3_luz"]
+[ext_resource type="Material" path="res://assets/luz/sem_sombra.tres" id="4_sem_sombra"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_escada"]
 size = Vector2(28, 16)
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_luz"]
 blend_mode = 1
+light_mode = 1
 
 [node name="Escada" type="Area2D"]
 script = ExtResource("1_script")
@@ -24,6 +27,7 @@ region_rect = Rect2(0, 0, 32, 16)
 
 [node name="Vao" type="Sprite2D" parent="."]
 visible = false
+material = ExtResource("4_sem_sombra")
 texture = ExtResource("2_escotilha")
 centered = false
 offset = Vector2(-16, -12)
@@ -38,3 +42,11 @@ centered = false
 offset = Vector2(-16, -12)
 region_enabled = true
 region_rect = Rect2(64, 0, 32, 80)
+
+[node name="LuzEntrando" type="PointLight2D" parent="."]
+position = Vector2(0, 64)
+enabled = false
+color = Color(1, 0.9, 0.7, 1)
+energy = 0.9
+texture = ExtResource("3_luz")
+texture_scale = 1.5

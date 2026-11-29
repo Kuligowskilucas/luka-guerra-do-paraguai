@@ -15,6 +15,8 @@
 [ext_resource type="Script" uid="uid://dahatms8m4cbu" path="res://scenes/guarda/ponto_patrulha.gd" id="13_ponto"]
 [ext_resource type="Script" uid="uid://dft2ax37aox7m" path="res://scenes/porao/porao.gd" id="14_porao"]
 [ext_resource type="Texture2D" uid="uid://erilundo0y71" path="res://assets/tilesets/porao_tileset.png" id="15_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/mundo/luz_chama.tscn" id="16_luz"]
+[ext_resource type="Texture2D" uid="uid://c8d3x6br7js3u" path="res://assets/sprites/lampiao/lampiao.png" id="17_lampiao"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_porao"]
 
@@ -39,12 +41,33 @@ y_sort_enabled = true
 tile_map_data = PackedByteArray("AAACAAAAAAAHAAAAAAAQAAAAAAABAAIAAAACAAIAAAAAAAMAAAADAAIAAAAAAAMAAAAKAAIAAAAFAAEAAAAQAAIAAAAHAAEAAAARAAIAAAAHAAEAAAASAAIAAAAHAAEAAAASAAMAAAAHAAEAAAABAAQAAAABAAMAAAAFAAUAAAACAAEAAAAGAAUAAAAEAAEAAAAHAAUAAAACAAEAAAAKAAUAAAADAAEAAAALAAUAAAACAAEAAAAMAAUAAAAEAAEAAAADAAYAAAAFAAEAAAAOAAYAAAACAAEAAAAQAAYAAAAEAAEAAAARAAYAAAACAAEAAAAIAAcAAAACAAMAAAAPAAcAAAACAAEAAAAIAAgAAAADAAMAAAAPAAgAAAADAAEAAAA=")
 tile_set = ExtResource("1_7j662")
 
+[node name="Escuro" type="CanvasModulate" parent="." unique_id=1311704201]
+color = Color(0.32, 0.3, 0.45, 1)
+
+[node name="Luzes" type="Node2D" parent="." unique_id=1311704202]
+y_sort_enabled = true
+
+[node name="LanternaParede1" parent="Luzes" unique_id=1311704203 instance=ExtResource("16_luz")]
+position = Vector2(80, 20)
+
+[node name="LanternaParede2" parent="Luzes" unique_id=1311704204 instance=ExtResource("16_luz")]
+position = Vector2(528, 20)
+
+[node name="LanternaPilar" type="Sprite2D" parent="Luzes" unique_id=1311704205]
+position = Vector2(272, 289)
+texture = ExtResource("17_lampiao")
+offset = Vector2(0, -44)
+
+[node name="Luz" parent="Luzes/LanternaPilar" unique_id=1311704206 instance=ExtResource("16_luz")]
+position = Vector2(0, -42)
+texture_scale = 1.6
+
 [node name="Navegacao" type="NavigationRegion2D" parent="." unique_id=2001014016]
 navigation_polygon = SubResource("NavigationPolygon_porao")
 script = ExtResource("11_navegacao")
 
 [node name="Luka" parent="." unique_id=641269993 instance=ExtResource("2_eokdq")]
-position = Vector2(551, 252)
+position = Vector2(551, 251)
 
 [node name="PatrulhaGuarda" type="Node2D" parent="." unique_id=784377634]
 z_index = 10

@@ -8,6 +8,7 @@ extends CharacterBody2D
 ## No editor, desenha o personagem e o cone de visão (o cone não aparece no jogo).
 
 const LINHAS := {"down": 0, "up": 1, "left": 2, "right": 3}
+const SEM_SOMBRA := preload("res://assets/luz/sem_sombra.tres")
 
 ## Folha de sprites 96x128.
 @export var folha: Texture2D:
@@ -315,6 +316,7 @@ func _criar_baloes() -> void:
 	_balao.add_theme_color_override("font_outline_color", Color.BLACK)
 	_balao.add_theme_constant_override("outline_size", 3)
 	_balao.position = Vector2(-3, -30)
+	_balao.material = SEM_SOMBRA  # não escurece com o porão
 	_balao.visible = false
 	add_child(_balao)
 
@@ -324,6 +326,7 @@ func _criar_baloes() -> void:
 	_murmurio.add_theme_color_override("font_outline_color", Color.BLACK)
 	_murmurio.add_theme_constant_override("outline_size", 3)
 	_murmurio.position = Vector2(-6, -30)
+	_murmurio.material = SEM_SOMBRA
 	_murmurio.visible = false
 	add_child(_murmurio)
 

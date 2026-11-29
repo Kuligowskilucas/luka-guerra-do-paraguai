@@ -22,6 +22,8 @@ const COR_LUKA := Color("f0c85a")
 @onready var tampa: Sprite2D = $Tampa
 @onready var vao: Sprite2D = $Vao
 @onready var luz: Sprite2D = $Luz
+## Luz de verdade descendo a escada quando a escotilha abre (puxa o olho para a saída).
+@onready var luz_entrando: PointLight2D = get_node_or_null("LuzEntrando")
 
 var _concluida := false
 var _avisou := false
@@ -45,7 +47,12 @@ func abrir(animado := true) -> void:
 		add_child(som)
 		som.play()
 		luz.modulate.a = 0.0
-		create_tween().tween_property(luz, "modulate:a", 1.0, 0.8)
+		var entrar := create_tween().set_parallel()
+		entrar.tween_property(luz, "modulate:a", 1.0, 0.8)
+		if luz_entrando:
+			var forca := luz_entrando.energy
+			luz_entrando.energy = 0.0
+			entrar.tween_property(luz_entrando, "energy", forca, 0.8)
 	aberta.emit()
 	for corpo in get_overlapping_bodies():  # o Luka já estava lá em cima
 		_on_body_entered(corpo)
@@ -55,6 +62,8 @@ func _mostrar_escotilha() -> void:
 	tampa.visible = trancada
 	vao.visible = not trancada
 	luz.visible = not trancada
+	if luz_entrando:
+		luz_entrando.enabled = not trancada
 
 
 func _on_body_entered(corpo: Node2D) -> void:
