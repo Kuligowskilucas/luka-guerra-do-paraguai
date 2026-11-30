@@ -53,10 +53,14 @@ const SEM_SOMBRA := preload("res://assets/luz/sem_sombra.tres")
 @export var tempo_deteccao := 0.7
 ## Quanto da desconfiança some por segundo quando o Luka sai da visão.
 @export var esquecimento := 0.5
+## Chegando (descendo a escada), se ele passa a menos disso do Luka, esbarra nele:
+## é captura na hora, olhando para onde for.
+@export var alcance_esbarrao := 20.0
 
 var suspeita := 0.0      # 0 = tranquilo, 1 = pegou
 var falando := false     # a conversa liga e desliga enquanto ele fala
 var visao_ligada := true
+var _chegando := false   # andando até o lugar dele (ver chegar)
 var _pegou := false
 var _relogio := 0.0
 var _balao: Label        # "?" e "!"
@@ -94,6 +98,9 @@ func _process(delta: float) -> void:
 func atualizar_visao(delta: float, luka: Node2D) -> bool:
 	if not visao_ligada or _pegou:
 		return false
+	if _chegando and global_position.distance_to(luka.global_position) <= alcance_esbarrao:
+		_pegou_o_luka(luka)  # desceu a escada e deu de cara com ele
+		return true
 	if _consegue_ver(luka):
 		var distancia := global_position.distance_to(luka.global_position)
 		var perto := 1.0 - clampf(distancia / alcance, 0.0, 1.0)  # 1 = colado, 0 = na borda
@@ -160,6 +167,7 @@ func mostrar_murmurio(sim: bool) -> void:
 func ausente() -> void:
 	visible = false
 	visao_ligada = false
+	_chegando = false
 	falando = false
 	if _balao:
 		_balao.visible = false
@@ -172,6 +180,7 @@ func ausente() -> void:
 
 ## Já está no lugar dele, trabalhando (o Luka foi pego depois que eles desceram).
 func no_lugar() -> void:
+	_chegando = false
 	global_position = posicao_casa
 	modulate.a = 1.0
 	visible = true
@@ -194,6 +203,7 @@ func chegar(pontos: Array[Vector2], velocidade: float) -> void:
 	suspeita = 0.0
 	falando = false
 	visao_ligada = true
+	_chegando = true
 	var forma := $CollisionShape2D as CollisionShape2D
 	forma.set_deferred("disabled", true)  # andando, ele não empurra ninguém
 	if not pontos.is_empty():
@@ -220,6 +230,7 @@ func chegar(pontos: Array[Vector2], velocidade: float) -> void:
 	if _pegou:
 		return
 
+	_chegando = false
 	facing = _facing_casa
 	if cesto:
 		create_tween().tween_property(cesto, "position", posicao_cesto, 0.3)

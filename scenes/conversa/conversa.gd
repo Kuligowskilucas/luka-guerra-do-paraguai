@@ -31,7 +31,7 @@ const COR_LUKA := Color("f0c85a")
 ## Vazio = a conversa não aparece no livro.
 @export var id_livro := "conversa"
 ## Desligado = os personagens começam fora da cena e só aparecem com chegar()
-## (no porão, depois que o Luka lê a carta).
+## (no porão, quando o Luka acha a escotilha trancada, já com a carta lida).
 @export var comeca_ativa := true
 
 @export_group("Escuta")
