@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/abertura/tela_leitura.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/livro_aberto.png" id="2_livro"]
+[ext_resource type="FontFile" path="res://assets/fontes/nunito_semibold.ttf" id="3_nunito"]
+[ext_resource type="FontFile" path="res://assets/fontes/pt_serif_bold.ttf" id="4_serif"]
+[ext_resource type="Texture2D" path="res://assets/ui/ilustracao_vapor.png" id="5_vapor"]
+
+[node name="TelaLeitura" type="CanvasLayer"]
+layer = 9
+script = ExtResource("1_script")
+
+[node name="Fundo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="Livro" type="TextureRect" parent="."]
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 312.0
+offset_bottom = 174.0
+texture = ExtResource("2_livro")
+
+[node name="PaginaEsquerda" type="VBoxContainer" parent="Livro"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 9.0
+offset_right = 144.0
+offset_bottom = 157.0
+theme_override_constants/separation = 0
+
+[node name="Subtitulo" type="Label" parent="Livro/PaginaEsquerda"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.486, 0.4, 1)
+theme_override_fonts/font = ExtResource("3_nunito")
+theme_override_font_sizes/font_size = 7
+text = "Capítulo 1 · O estopim"
+
+[node name="Titulo" type="Label" parent="Livro/PaginaEsquerda"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.114, 0.094, 0.078, 1)
+theme_override_fonts/font = ExtResource("4_serif")
+theme_override_font_sizes/font_size = 11
+text = "A Guerra do Paraguai"
+
+[node name="Regua" type="ColorRect" parent="Livro/PaginaEsquerda"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.8, 0.745, 0.62, 1)
+
+[node name="Espaco" type="Control" parent="Livro/PaginaEsquerda"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="TrechosEsquerda" type="VBoxContainer" parent="Livro/PaginaEsquerda"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="PaginaDireita" type="VBoxContainer" parent="Livro"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 9.0
+offset_right = 292.0
+offset_bottom = 157.0
+theme_override_constants/separation = 0
+
+[node name="Ilustracao" type="TextureRect" parent="Livro/PaginaDireita"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("5_vapor")
+
+[node name="Legenda" type="Label" parent="Livro/PaginaDireita"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.486, 0.4, 1)
+theme_override_fonts/font = ExtResource("3_nunito")
+theme_override_font_sizes/font_size = 7
+text = "Um vapor como o Marquês de Olinda."
+horizontal_alignment = 1
+
+[node name="Espaco" type="Control" parent="Livro/PaginaDireita"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+
+[node name="TrechosDireita" type="VBoxContainer" parent="Livro/PaginaDireita"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="EspacoFinal" type="Control" parent="Livro/PaginaDireita"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="Dica" type="Label" parent="Livro/PaginaDireita"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.486, 0.4, 1)
+theme_override_fonts/font = ExtResource("3_nunito")
+theme_override_font_sizes/font_size = 7
+text = "E  virar a página"
+horizontal_alignment = 2

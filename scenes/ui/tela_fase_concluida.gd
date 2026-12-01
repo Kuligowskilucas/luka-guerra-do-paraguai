@@ -28,6 +28,11 @@ func _liberar_botao() -> void:
 
 
 func _jogar_de_novo() -> void:
+	# Num teste com a ficha (scenes/teste/), volta para a ficha do próximo testador
+	var registro := get_tree().root.get_node_or_null("RegistroTeste")
+	if registro and registro.em_teste:
+		registro.ir_para_ficha()
+		return
 	Livro.zerar()  # jogar de novo é começar do zero, com o livro apagado
 	get_tree().paused = false
 	get_tree().reload_current_scene()

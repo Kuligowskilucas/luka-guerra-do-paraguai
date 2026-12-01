@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/escotilha/escotilha.png" id="2_escotilha"]
 [ext_resource type="Texture2D" path="res://assets/luz/luz_chama.tres" id="3_luz"]
 [ext_resource type="Material" path="res://assets/luz/sem_sombra.tres" id="4_sem_sombra"]
+[ext_resource type="Texture2D" path="res://assets/sprites/escotilha/frestas.png" id="5_frestas"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_escada"]
 size = Vector2(28, 16)
@@ -50,3 +51,16 @@ color = Color(1, 0.9, 0.7, 1)
 energy = 0.9
 texture = ExtResource("3_luz")
 texture_scale = 1.5
+
+[node name="Frestas" type="Sprite2D" parent="."]
+material = SubResource("CanvasItemMaterial_luz")
+texture = ExtResource("5_frestas")
+centered = false
+offset = Vector2(-16, -12)
+
+[node name="LuzFrestas" type="PointLight2D" parent="."]
+position = Vector2(0, 26)
+color = Color(1, 0.9, 0.7, 1)
+energy = 0.8
+texture = ExtResource("3_luz")
+texture_scale = 1.2

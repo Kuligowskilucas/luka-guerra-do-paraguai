@@ -24,7 +24,13 @@ const COR_LUKA := Color("f0c85a")
 ## Mensagem da tela de capturado quando um deles vê o Luka.
 @export var mensagem_captura := "Te viram!"
 ## Aviso na legenda quando o Luka está longe demais para entender. Vazio = sem aviso.
+## Só aparece com "pedacos_de_longe" desligado.
 @export var aviso_murmurio := "(vozes abafadas)"
+## Falas ditas alto quando eles chegam, antes da conversa: o Luka ouve de qualquer
+## canto, mesmo longe. Não entram no livro. Mesmo formato do roteiro. Vazio = nada.
+## Servem para puxar a atenção para a conversa (teste de 30/11: ninguém sabia que
+## tinha que ouvir). Rascunho do Claude.
+@export_multiline var abertura_alta := ""
 ## Nó com Marker2D filhos: o caminho por onde eles vão embora no fim.
 @export var caminho_saida: Node2D
 ## Trecho do livro que esta conversa faz voltar (o "Id" do trecho no capítulo).
@@ -44,6 +50,21 @@ const COR_LUKA := Color("f0c85a")
 @export var alcance_murmurio := 176.0:
 	set(valor):
 		alcance_murmurio = valor
+		queue_redraw()
+## No murmúrio, a legenda mostra pedaços da fala de verdade (as palavras mais
+## compridas), mais pedaços quanto mais perto. A conversa continua pausada até ele
+## entrar no círculo de escuta. Desligado = só o aviso_murmurio, como antes.
+@export var pedacos_de_longe := true
+## Parte das palavras que dá para entender na borda do murmúrio (longe) e na borda
+## da escuta (perto). 0 = nenhuma, 1 = todas.
+@export_range(0.0, 1.0) var entende_longe := 0.2
+@export_range(0.0, 1.0) var entende_perto := 0.6
+## Lugares a mais onde também dá para escutar (Marker2D filhos deste nó com o nome
+## começando por "Escuta"), cada um com este alcance. No porão: o vão (15,6), onde
+## todo mundo se escondia sem ouvir (teste de 30/11).
+@export var alcance_escuta_extra := 26.0:
+	set(valor):
+		alcance_escuta_extra = valor
 		queue_redraw()
 
 @export_group("Tempo")
@@ -66,12 +87,15 @@ var _luka: Node2D
 var _legenda: Node
 var _falante: Node = null
 var _faltam_chegar := 0
+var _abertura: Array[Dictionary] = []
+var _tocando_abertura := false
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	_falas = _ler_roteiro(roteiro)
+	_abertura = _ler_roteiro(abertura_alta)
 	_legenda = LEGENDA.instantiate()
 	add_child(_legenda)
 	if _falas.is_empty():
@@ -100,18 +124,20 @@ func _physics_process(delta: float) -> void:
 			return
 		if npc.suspeita > 0.0:
 			desconfiado = true
-	if estado == Estado.CHEGANDO:
-		return  # descendo: enxergam, mas ainda não conversam
+	if estado == Estado.CHEGANDO or _tocando_abertura:
+		return  # descendo, ou ainda nas falas altas: enxergam, mas a conversa não anda
 
 	# 2. O Luka está perto o bastante para entender?
-	var distancia := global_position.distance_to(_luka.global_position)
+	var distancia := _distancia_de_escuta(_luka.global_position)
 	var ouvindo := distancia <= alcance_escuta and not desconfiado
 	var murmurando := distancia <= alcance_murmurio and not ouvindo and not desconfiado
 	for npc in _personagens():
 		npc.mostrar_murmurio(murmurando)
 	if not ouvindo:
 		_parar_de_falar()
-		if murmurando and aviso_murmurio != "":
+		if murmurando and pedacos_de_longe:
+			_falar_de_longe(_falas[indice], distancia)
+		elif murmurando and aviso_murmurio != "":
 			_legenda.mostrar_aviso(aviso_murmurio)
 		else:
 			_legenda.esconder()
@@ -151,6 +177,25 @@ func _chegar_um(npc: Node, pontos: Array[Vector2]) -> void:
 	_faltam_chegar -= 1
 	if _faltam_chegar <= 0 and estado == Estado.CHEGANDO:
 		estado = Estado.CONVERSANDO
+		_tocar_abertura()
+
+
+## As falas altas da chegada: aparecem de qualquer distância, uma depois da outra.
+## Se alguém pegar o Luka no meio, param.
+func _tocar_abertura() -> void:
+	if _abertura.is_empty():
+		return
+	_tocando_abertura = true
+	for fala in _abertura:
+		if estado != Estado.CONVERSANDO:
+			break
+		_falar(fala)
+		var texto: String = fala["texto"]
+		await create_tween().tween_interval(tempo_base + tempo_por_letra * texto.length()).finished
+	if estado == Estado.CONVERSANDO:
+		_parar_de_falar()
+		_legenda.esconder()
+	_tocando_abertura = false
 
 
 ## A conversa já tinha começado antes de o Luka ser pego: eles já estão no lugar e
@@ -180,6 +225,24 @@ func _pontos_do_caminho() -> Array[Vector2]:
 			if marcador is Node2D:
 				pontos.append(marcador.global_position)
 	return pontos
+
+
+## Distância até o lugar de escuta mais perto: o centro da conversa ou um dos
+## lugares extras (quem está dentro de um lugar extra conta como dentro do círculo).
+func _distancia_de_escuta(ponto: Vector2) -> float:
+	var distancia := global_position.distance_to(ponto)
+	for extra in _lugares_extras():
+		if extra.global_position.distance_to(ponto) <= alcance_escuta_extra:
+			return minf(distancia, alcance_escuta)
+	return distancia
+
+
+func _lugares_extras() -> Array[Node2D]:
+	var lista: Array[Node2D] = []
+	for filho in get_children():
+		if filho is Marker2D and String(filho.name).begins_with("Escuta"):
+			lista.append(filho)
+	return lista
 
 
 func _personagens() -> Array[Node]:
@@ -219,6 +282,50 @@ func _falar(fala: Dictionary) -> void:
 		nome = npc.nome
 		cor = npc.cor_nome
 	_legenda.mostrar(nome, cor, fala["texto"])
+
+
+## De longe: o nome de quem fala e só alguns pedaços da fala, em cinza.
+func _falar_de_longe(fala: Dictionary, distancia: float) -> void:
+	var npc: Node = fala["npc"]
+	var nome: String = npc.nome if npc else fala["quem"]
+	var cor: Color = npc.cor_nome if npc else Color.WHITE
+	var longe := clampf(inverse_lerp(alcance_escuta, alcance_murmurio, distancia), 0.0, 1.0)
+	var fracao := lerpf(entende_perto, entende_longe, longe)
+	_legenda.mostrar(nome, cor, "[color=#9a94a8]%s[/color]" % pedacos(fala["texto"], fracao))
+
+
+## Deixa só uma parte das palavras (as mais compridas, que carregam o assunto) e troca
+## o resto por "...". A mesma fração dá sempre as mesmas palavras (não fica piscando).
+static func pedacos(texto: String, fracao: float) -> String:
+	var palavras := texto.split(" ", false)
+	if palavras.is_empty():
+		return "..."
+	var quantas := clampi(roundi(palavras.size() * fracao), 1, palavras.size())
+	var ordem := range(palavras.size())
+	ordem.sort_custom(func(a: int, b: int) -> bool:
+		var pa := _peso(palavras[a]) + a * 0.001
+		var pb := _peso(palavras[b]) + b * 0.001
+		return pa > pb)
+	var fica := {}
+	for i in quantas:
+		fica[ordem[i]] = true
+	var partes: PackedStringArray = []
+	var cortou := false
+	for i in palavras.size():
+		if fica.has(i):
+			partes.append(palavras[i])
+			cortou = false
+		elif not cortou:
+			partes.append("...")
+			cortou = true
+	return " ".join(partes)
+
+
+static func _peso(palavra: String) -> float:
+	var limpa := palavra
+	for sinal in [",", ".", "?", "!", ":", ";", "“", "”", "\""]:
+		limpa = limpa.replace(sinal, "")
+	return float(limpa.length())
 
 
 func _calar() -> void:
@@ -287,3 +394,5 @@ func _draw() -> void:
 		return
 	draw_arc(Vector2.ZERO, alcance_escuta, 0.0, TAU, 64, Color(0.43, 0.75, 1.0, 0.9), 1.0)
 	draw_arc(Vector2.ZERO, alcance_murmurio, 0.0, TAU, 64, Color(0.43, 0.75, 1.0, 0.35), 1.0)
+	for extra in _lugares_extras():
+		draw_arc(extra.position, alcance_escuta_extra, 0.0, TAU, 32, Color(0.43, 0.75, 1.0, 0.9), 1.0)

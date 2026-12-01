@@ -69,7 +69,7 @@ navigation_polygon = SubResource("NavigationPolygon_porao")
 script = ExtResource("11_navegacao")
 
 [node name="Luka" parent="." unique_id=641269993 instance=ExtResource("2_eokdq")]
-position = Vector2(551, 251)
+position = Vector2(570, 249)
 
 [node name="PatrulhaGuarda" type="Node2D" parent="." unique_id=784377634]
 z_index = 10
@@ -150,10 +150,10 @@ position = Vector2(560, 144)
 script = ExtResource("7_conversa")
 roteiro = "Quim: Seu Bento, pra que botaram vigia aqui no porão?
 Bento: Por causa do dinheiro. Quatrocentos contos pro governo de Mato Grosso.
-Quim: Quatrocentos contos?! Quem leva isso tudo?
-Bento: O coronel lá de cima. Vai ser o presidente da província.
+Quim: Quatrocentos contos?! Pra que tanto dinheiro?
+Bento: Pra província. Quem leva é o coronel lá de cima, que vai ser o presidente de lá.
 Quim: Em Corrientes gritaram do cais pra gente: “Cuidado com os paraguaios!”
-Bento: Em agosto o López avisou: se o Brasil entrasse no Uruguai, ele ia tomar como ataque.
+Bento: Em agosto o López avisou, se o Brasil entrasse no Uruguai, ele ia tomar como ataque.
 Quim: E o Brasil entrou?
 Bento: Mês passado.
 Quim: E se eles vierem atrás da gente?
@@ -164,6 +164,11 @@ pensamento = "O livro anotou a conversa: noite de 11 de novembro. E a captura é
 mensagem_captura = "Os carvoeiros te viram!"
 caminho_saida = NodePath("../CaminhoSaidaConversa")
 comeca_ativa = false
+abertura_alta = "Quim: Ô seu Bento, agora o senhor me conta o segredo desse porão!
+Bento: Fala baixo, menino! Quer que o navio inteiro escute?"
+
+[node name="EscutaVao" type="Marker2D" parent="Conversa" unique_id=1293847561]
+position = Vector2(-64, 64)
 
 [node name="Bento" parent="Conversa" unique_id=1804091246 instance=ExtResource("8_npc")]
 position = Vector2(-32, -32)

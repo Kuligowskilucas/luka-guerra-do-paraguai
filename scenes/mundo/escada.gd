@@ -14,6 +14,7 @@ signal encontrou_trancada
 const LEGENDA := preload("res://scenes/ui/legenda.tscn")
 const SOM_ABRIR := preload("res://assets/sons/escotilha.wav")
 const SOM_FECHAR := preload("res://assets/sons/ferrolho.wav")
+const SOM_PASSOS := preload("res://assets/sons/passos_conves.wav")
 const COR_LUKA := Color("f0c85a")
 
 ## Tela mostrada ao sair. Depois pode virar a próxima fase ou o fim da demo.
@@ -24,11 +25,25 @@ const COR_LUKA := Color("f0c85a")
 ## valer quando ela é trancada de novo). Vazio = não pensa nada.
 @export var fala_trancada := "Trancada por cima."
 
+@export_group("Frestas")
+## Com a escotilha fechada, escapa luz pelas frestas da tampa e, de vez em quando,
+## alguém anda no convés lá em cima (passos e a sombra passando pela fresta).
+## É o que puxa o olho para a saída sem seta nenhuma (teste de 30/11). Desligar
+## para comparar.
+@export var frestas := true
+## Intervalo entre uma passada e outra, em segundos (sorteado entre os dois).
+@export var intervalo_passos := Vector2(10.0, 18.0)
+## Primeira passada, em segundos depois da fase abrir.
+@export var primeira_passada := 6.0
+@export var volume_passos_db := -4.0
+
 @onready var tampa: Sprite2D = $Tampa
 @onready var vao: Sprite2D = $Vao
 @onready var luz: Sprite2D = $Luz
 ## Luz de verdade descendo a escada quando a escotilha abre (puxa o olho para a saída).
 @onready var luz_entrando: PointLight2D = get_node_or_null("LuzEntrando")
+@onready var sprite_frestas: Sprite2D = get_node_or_null("Frestas")
+@onready var luz_frestas: PointLight2D = get_node_or_null("LuzFrestas")
 
 var _concluida := false
 var _avisou := false
@@ -37,13 +52,54 @@ var _liberada := true
 var _forca_luz := 0.0
 var _legenda: Node
 var _aviso_id := 0
+var _proxima_passada := 0.0
+var _forca_frestas := 0.0
 
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	if luz_entrando:
 		_forca_luz = luz_entrando.energy
+	if luz_frestas:
+		_forca_frestas = luz_frestas.energy
+	_proxima_passada = primeira_passada
 	_mostrar_escotilha()
+
+
+func _process(delta: float) -> void:
+	if not (trancada and frestas and sprite_frestas):
+		return
+	_proxima_passada -= delta
+	if _proxima_passada <= 0.0:
+		_proxima_passada = randf_range(intervalo_passos.x, intervalo_passos.y)
+		_passada_no_conves()
+
+
+## Alguém atravessa o convés por cima da escotilha: passos abafados e a sombra
+## tapando a luz das frestas a cada passo.
+func _passada_no_conves() -> void:
+	var tocador := AudioStreamPlayer2D.new()
+	tocador.stream = SOM_PASSOS
+	tocador.volume_db = volume_passos_db
+	tocador.max_distance = 700.0
+	add_child(tocador)
+	tocador.finished.connect(tocador.queue_free)
+	tocador.play()
+	var sombra := create_tween()
+	sombra.tween_interval(0.08)
+	for i in 4:
+		sombra.tween_callback(_sombra_nas_frestas.bind(0.3 if i in [1, 2] else 0.6))
+		sombra.tween_interval(0.16)
+		sombra.tween_callback(_sombra_nas_frestas.bind(1.0))
+		sombra.tween_interval(0.32)
+
+
+func _sombra_nas_frestas(claridade: float) -> void:
+	if not trancada:
+		return
+	sprite_frestas.modulate.a = claridade
+	if luz_frestas:
+		luz_frestas.energy = _forca_frestas * claridade
 
 
 ## Abre a escotilha. Animado = barulho e a luz entrando aos poucos.
@@ -92,6 +148,13 @@ func _mostrar_escotilha() -> void:
 		luz_entrando.enabled = not trancada
 		if not trancada:
 			luz_entrando.energy = _forca_luz
+	var com_frestas := trancada and frestas
+	if sprite_frestas:
+		sprite_frestas.visible = com_frestas
+		sprite_frestas.modulate.a = 1.0
+	if luz_frestas:
+		luz_frestas.enabled = com_frestas
+		luz_frestas.energy = _forca_frestas
 
 
 func _tocar(som: AudioStream) -> void:

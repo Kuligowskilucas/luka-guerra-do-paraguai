@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/abertura/abertura.gd" id="1_abertura"]
+[ext_resource type="TileSet" path="res://assets/tilesets/quarto_tileset.tres" id="2_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/luka/luka.tscn" id="3_luka"]
+[ext_resource type="PackedScene" path="res://scenes/abertura/interagivel.tscn" id="4_interagivel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/quarto/cama.png" id="5_cama"]
+[ext_resource type="Texture2D" path="res://assets/sprites/quarto/escrivaninha.png" id="6_mesa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/quarto/cadeira.png" id="7_cadeira"]
+[ext_resource type="Texture2D" path="res://assets/sprites/quarto/estante.png" id="8_estante"]
+[ext_resource type="Texture2D" path="res://assets/sprites/quarto/mochila.png" id="9_mochila"]
+[ext_resource type="Texture2D" path="res://assets/sprites/quarto/tapete.png" id="10_tapete"]
+[ext_resource type="Texture2D" path="res://assets/sprites/quarto/celular.png" id="11_celular"]
+[ext_resource type="Texture2D" path="res://assets/luz/luz_chama.tres" id="12_luz"]
+[ext_resource type="Material" path="res://assets/luz/sem_sombra.tres" id="13_sem_sombra"]
+
+[sub_resource type="RectangleShape2D" id="Shape_cama"]
+size = Vector2(38, 42)
+
+[sub_resource type="RectangleShape2D" id="Shape_mesa"]
+size = Vector2(64, 26)
+
+[sub_resource type="RectangleShape2D" id="Shape_estante"]
+size = Vector2(30, 18)
+
+[sub_resource type="RectangleShape2D" id="Shape_borda_h"]
+size = Vector2(384, 32)
+
+[sub_resource type="RectangleShape2D" id="Shape_borda_v"]
+size = Vector2(32, 256)
+
+[sub_resource type="CircleShape2D" id="Shape_celular"]
+radius = 26.0
+
+[node name="Abertura" type="Node2D" node_paths=PackedStringArray("luka", "mochila", "celular", "mesa", "lugar_sentado")]
+y_sort_enabled = true
+script = ExtResource("1_abertura")
+luka = NodePath("Luka")
+mochila = NodePath("Mochila")
+celular = NodePath("Celular")
+mesa = NodePath("Mesa")
+lugar_sentado = NodePath("LugarSentado")
+
+[node name="Chao" type="TileMapLayer" parent="." groups=["limites_camera"]]
+z_index = -2
+tile_map_data = PackedByteArray("AAAAAAAAAAADAAAAAAABAAAAAAADAAEAAAACAAAAAAADAAAAAAADAAAAAAADAAAAAAAEAAAAAAADAAAAAAAFAAAAAAADAAAAAAAGAAAAAAAGAAAAAAAHAAAAAAAHAAAAAAAIAAAAAAADAAAAAAAJAAAAAAAAAAEAAAAAAAEAAAAEAAAAAAABAAEAAAAEAAAAAAACAAEAAAAEAAAAAAADAAEAAAAEAAAAAAAEAAEAAAACAAEAAAAFAAEAAAAEAAAAAAAGAAEAAAAGAAEAAAAHAAEAAAAHAAEAAAAIAAEAAAAEAAAAAAAJAAEAAAABAAEAAAAAAAIAAAACAAAAAAABAAIAAAACAAAAAAACAAIAAAACAAAAAAADAAIAAAACAAAAAAAEAAIAAAACAAAAAAAFAAIAAAACAAAAAAAGAAIAAAACAAAAAAAHAAIAAAACAAAAAAAIAAIAAAACAAAAAAAJAAIAAAACAAAAAAAAAAMAAAABAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAABAAAAAAAEAAMAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAABAAAAAAAHAAMAAAAAAAAAAAAIAAMAAAAAAAAAAAAJAAMAAAABAAAAAAAAAAQAAAAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAABAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAABAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAIAAQAAAABAAAAAAAJAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAABAAUAAAABAAAAAAACAAUAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAUAAAABAAAAAAAFAAUAAAAAAAAAAAAGAAUAAAAAAAAAAAAHAAUAAAABAAAAAAAIAAUAAAAAAAAAAAAJAAUAAAAAAAAAAAA=")
+tile_set = ExtResource("2_tileset")
+
+[node name="Tapete" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(150, 140)
+texture = ExtResource("10_tapete")
+
+[node name="Noite" type="CanvasModulate" parent="."]
+color = Color(0.46, 0.46, 0.64, 1)
+
+[node name="Bordas" type="StaticBody2D" parent="."]
+
+[node name="Baixo" type="CollisionShape2D" parent="Bordas"]
+position = Vector2(160, 208)
+shape = SubResource("Shape_borda_h")
+
+[node name="Esquerda" type="CollisionShape2D" parent="Bordas"]
+position = Vector2(-16, 96)
+shape = SubResource("Shape_borda_v")
+
+[node name="Direita" type="CollisionShape2D" parent="Bordas"]
+position = Vector2(336, 96)
+shape = SubResource("Shape_borda_v")
+
+[node name="Cama" type="StaticBody2D" parent="."]
+position = Vector2(26, 108)
+
+[node name="Sprite2D" type="Sprite2D" parent="Cama"]
+position = Vector2(0, -32)
+texture = ExtResource("5_cama")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cama"]
+position = Vector2(0, -23)
+shape = SubResource("Shape_cama")
+
+[node name="Estante" type="StaticBody2D" parent="."]
+position = Vector2(88, 84)
+
+[node name="Sprite2D" type="Sprite2D" parent="Estante"]
+position = Vector2(0, -30)
+texture = ExtResource("8_estante")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Estante"]
+position = Vector2(0, -11)
+shape = SubResource("Shape_estante")
+
+[node name="Escrivaninha" type="StaticBody2D" parent="."]
+position = Vector2(224, 92)
+
+[node name="Sprite2D" type="Sprite2D" parent="Escrivaninha"]
+position = Vector2(0, -22)
+texture = ExtResource("6_mesa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Escrivaninha"]
+position = Vector2(0, -14)
+shape = SubResource("Shape_mesa")
+
+[node name="Abajur" type="PointLight2D" parent="Escrivaninha"]
+position = Vector2(-23, -39)
+color = Color(1, 0.84, 0.56, 1)
+energy = 1.15
+texture = ExtResource("12_luz")
+texture_scale = 2.6
+
+[node name="Cadeira" type="Sprite2D" parent="."]
+position = Vector2(224, 106)
+offset = Vector2(0, -12)
+texture = ExtResource("7_cadeira")
+
+[node name="LugarSentado" type="Marker2D" parent="."]
+position = Vector2(224, 98)
+
+[node name="LuzDaJanela" type="PointLight2D" parent="."]
+position = Vector2(224, 36)
+color = Color(0.62, 0.72, 1, 1)
+energy = 0.55
+texture = ExtResource("12_luz")
+texture_scale = 2.2
+
+[node name="Mochila" parent="." instance=ExtResource("4_interagivel")]
+position = Vector2(66, 152)
+
+[node name="Sprite2D" type="Sprite2D" parent="Mochila"]
+position = Vector2(0, -10)
+texture = ExtResource("9_mochila")
+hframes = 2
+
+[node name="Celular" parent="." instance=ExtResource("4_interagivel")]
+position = Vector2(32, 98)
+
+[node name="CollisionShape2D" parent="Celular" index="0"]
+shape = SubResource("Shape_celular")
+
+[node name="Sprite2D" type="Sprite2D" parent="Celular"]
+z_index = 1
+material = ExtResource("13_sem_sombra")
+texture = ExtResource("11_celular")
+
+[node name="Brilho" type="PointLight2D" parent="Celular"]
+color = Color(0.5, 0.85, 1, 1)
+energy = 0.5
+texture = ExtResource("12_luz")
+texture_scale = 0.45
+
+[node name="Mesa" parent="." instance=ExtResource("4_interagivel")]
+position = Vector2(224, 102)
+
+[node name="Luka" parent="." instance=ExtResource("3_luka")]
+position = Vector2(292, 112)
