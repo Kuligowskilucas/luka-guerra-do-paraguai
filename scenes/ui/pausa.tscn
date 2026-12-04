@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/pausa.gd" id="1_pausa"]
+[ext_resource type="FontFile" path="res://assets/fontes/im_fell_english_sc.ttf" id="2_fell"]
+[ext_resource type="Texture2D" path="res://assets/ui/tela_inicial/enfeite.png" id="3_enfeite"]
+[ext_resource type="Script" path="res://scenes/ui/menu_opcoes.gd" id="4_menu"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_botao"]
+
+[node name="Pausa" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+visible = false
+script = ExtResource("1_pausa")
+
+[node name="Fundo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Centro" type="VBoxContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -48.0
+offset_right = 80.0
+offset_bottom = 48.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 3
+
+[node name="Titulo" type="Label" parent="Centro"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.05, 0.1, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("2_fell")
+theme_override_font_sizes/font_size = 20
+text = "Pausado"
+horizontal_alignment = 1
+
+[node name="Enfeite" type="TextureRect" parent="Centro"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("3_enfeite")
+
+[node name="Espaco" type="Control" parent="Centro"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Opcoes" type="VBoxContainer" parent="Centro"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 0
+script = ExtResource("4_menu")
+
+[node name="Continuar" type="Button" parent="Centro/Opcoes"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_hover_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_focus_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_disabled_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.05, 0.1, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("2_fell")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/focus = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_botao")
+text = "Continuar"
+alignment = 0
+
+[node name="Recomecar" type="Button" parent="Centro/Opcoes"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_hover_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_focus_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_disabled_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.05, 0.1, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("2_fell")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/focus = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_botao")
+text = "Recomeçar"
+alignment = 0
+
+[node name="Sair" type="Button" parent="Centro/Opcoes"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_hover_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_focus_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_disabled_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.05, 0.1, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("2_fell")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/focus = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_botao")
+text = "Sair para o menu"
+alignment = 0
+

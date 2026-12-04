@@ -12,6 +12,7 @@ var _preto: ColorRect
 
 
 func _init() -> void:
+	add_to_group("passagem")  # o menu de pausa não abre durante a passagem
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_preto = ColorRect.new()

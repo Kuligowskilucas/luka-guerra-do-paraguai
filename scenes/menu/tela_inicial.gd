@@ -1,7 +1,7 @@
 extends Control
 ## Tela inicial: o Marquês de Olinda navegando de noite, título e menu (Jogar, Sair).
 ## Jogar escurece a tela e vai para a abertura (o quarto do Luka).
-## Teclado: W/S ou setas escolhem; E, Enter ou Espaço confirmam. O mouse também funciona.
+## As opções usam o MenuOpcoes (scenes/ui/menu_opcoes.gd): W/S ou setas, E/Enter, mouse.
 
 const PASSAGEM := preload("res://scenes/abertura/passagem.gd")
 
@@ -9,87 +9,56 @@ const PASSAGEM := preload("res://scenes/abertura/passagem.gd")
 @export_file("*.tscn") var cena_jogar := "res://scenes/abertura/abertura.tscn"
 ## Tempo da tela clareando no começo, em segundos.
 @export var duracao_entrada := 1.6
-## Tempo da tela escurecendo ao escolher, em segundos.
-@export var duracao_saida := 0.9
+## Tempo da tela escurecendo ao escolher, em segundos (cabe o apito do navio).
+@export var duracao_saida := 1.2
+@export_group("Som")
+## Volume do som ambiente em loop (vento e grilos, `rio_noite.wav`).
+@export_range(-40, 6) var volume_ambiente_db := -6.0
+@export_range(-40, 6) var volume_apito_db := -8.0
 ## Estrelas que piscam (posições em pixels do jogo).
 @export var estrelas_piscando: Array[Vector2] = [
 	Vector2(48, 12), Vector2(176, 18), Vector2(226, 52), Vector2(118, 84), Vector2(20, 78), Vector2(300, 70)]
 
 @onready var preto: ColorRect = $Preto
 @onready var titulo: Control = $Titulo
-@onready var menu: VBoxContainer = $Menu
-@onready var botao_jogar: Button = %Jogar
-@onready var botao_sair: Button = %Sair
+@onready var menu: MenuOpcoes = $Menu
 @onready var navio: TextureRect = $Navio
+@onready var ambiente: AudioStreamPlayer = $Ambiente
+@onready var apito: AudioStreamPlayer = $Apito
 
 var _saindo := false
 
 
 func _ready() -> void:
 	get_tree().paused = false
-	for botao: Button in [botao_jogar, botao_sair]:
-		botao.set_meta("rotulo", botao.text)
-		# Tab é o livro no jogo: aqui ele não troca a opção escolhida
-		botao.focus_next = botao.get_path()
-		botao.focus_previous = botao.get_path()
-		botao.mouse_entered.connect(botao.grab_focus)
-		botao.focus_entered.connect(_marcar.bind(botao))
-		botao.focus_exited.connect(_marcar.bind(botao))
-		_marcar(botao)
-	botao_jogar.pressed.connect(_jogar)
-	botao_sair.pressed.connect(_sair)
+	%Jogar.pressed.connect(_jogar)
+	%Sair.pressed.connect(_sair)
 	_balancar_navio()
 	_piscar_estrelas()
+	_comecar_ambiente()
 
 	# Entrada: clareia, depois aparecem o título e o menu
 	menu.modulate.a = 0.0
 	titulo.modulate.a = 0.0
 	preto.color.a = 1.0
-	_liberar_menu(false)
+	menu.liberar(false)
 	var tween := create_tween()
 	tween.tween_property(preto, "color:a", 0.0, duracao_entrada)
 	tween.tween_property(titulo, "modulate:a", 1.0, 0.8)
 	tween.tween_property(menu, "modulate:a", 1.0, 0.5)
-	tween.tween_callback(_liberar_menu.bind(true))
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if _saindo or botao_jogar.disabled:
-		return
-	var focado := get_viewport().gui_get_focus_owner() as Button
-	if event.is_action_pressed("up") or event.is_action_pressed("down"):
-		# W/S também andam no menu (as setas o Godot já trata sozinho)
-		if event is InputEventKey and (event as InputEventKey).physical_keycode in [KEY_UP, KEY_DOWN]:
-			return
-		var outro := botao_sair if focado == botao_jogar else botao_jogar
-		outro.grab_focus()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("interagir") and focado:
-		focado.pressed.emit()
-		get_viewport().set_input_as_handled()
-
-
-func _liberar_menu(liberar: bool) -> void:
-	botao_jogar.disabled = not liberar
-	botao_sair.disabled = not liberar
-	if liberar:
-		botao_jogar.grab_focus()
-
-
-## O escolhido ganha o marcador e fica claro; o outro fica apagado.
-func _marcar(botao: Button) -> void:
-	var escolhido := botao.has_focus()
-	botao.text = ("›  " if escolhido else "   ") + str(botao.get_meta("rotulo"))
-	botao.modulate = Color(1, 1, 1, 1) if escolhido else Color(1, 1, 1, 0.55)
+	tween.tween_callback(menu.liberar.bind(true))
 
 
 func _jogar() -> void:
 	if _saindo:
 		return
 	_saindo = true
-	_liberar_menu(false)
-	var tween := create_tween()
+	menu.liberar(false)
+	apito.volume_db = volume_apito_db
+	apito.play()  # o navio apita
+	var tween := create_tween().set_parallel()
 	tween.tween_property(preto, "color:a", 1.0, duracao_saida)
+	tween.tween_property(ambiente, "volume_db", -40.0, duracao_saida)
 	await tween.finished
 	PASSAGEM.new().atravessar(get_tree(), cena_jogar)
 
@@ -98,11 +67,24 @@ func _sair() -> void:
 	if _saindo:
 		return
 	_saindo = true
-	_liberar_menu(false)
-	var tween := create_tween()
-	tween.tween_property(preto, "color:a", 1.0, duracao_saida * 0.7)
+	menu.liberar(false)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(preto, "color:a", 1.0, duracao_saida * 0.6)
+	tween.tween_property(ambiente, "volume_db", -40.0, duracao_saida * 0.6)
 	await tween.finished
 	get_tree().quit()
+
+
+## O ambiente (vento e grilos) em loop, entrando junto com a imagem.
+func _comecar_ambiente() -> void:
+	var som := ambiente.stream as AudioStreamWAV
+	if som:
+		som.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		som.loop_begin = 0
+		som.loop_end = roundi(som.get_length() * som.mix_rate)
+	ambiente.volume_db = -40.0
+	ambiente.play()
+	create_tween().tween_property(ambiente, "volume_db", volume_ambiente_db, duracao_entrada + 0.6)
 
 
 ## O navio sobe e desce 1 pixel, devagar.
