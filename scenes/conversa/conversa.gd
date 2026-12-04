@@ -2,16 +2,23 @@
 extends Node2D
 ## Conversa que o Luka escuta escondido.
 ## Os personagens são os filhos deste nó (instâncias de npc.tscn), com o nome do nó
-## igual ao nome usado no roteiro. As falas só avançam com o Luka dentro do círculo
-## de escuta e com ninguém desconfiado. Se alguém vê o Luka, é captura.
-## No fim, eles vão embora pelo caminho_saida e o Luka comenta o que ouviu.
+## igual ao nome usado no roteiro. A conversa anda sozinha, com o Luka ouvindo ou não
+## (decisão de 02/12: antes ela só andava com ele ouvindo, e isso virava uma barreira
+## invisível). Só para enquanto alguém desconfia. Uma fala conta como ouvida se o Luka
+## passou dentro do círculo de escuta boa parte dela (parte_da_fala). Se alguém vê o
+## Luka, é captura.
+## No fim, eles vão embora pelo caminho_saida. Se o Luka ouviu falas bastantes
+## (parte_para_o_livro), a conversa entra no livro e ele comenta o que ouviu.
 ## Com "comeca_ativa" desligado, eles começam fora da cena e só aparecem com chegar():
 ## descem pelo caminho_saida ao contrário até o lugar de cada um.
 
-signal ouvida  ## A conversa chegou ao fim (para o livro registrar).
-## Mais uma fala foi ouvida inteira (indice = a próxima). A fase guarda isso para a
-## conversa continuar de onde parou se o Luka for pego.
+signal acabou  ## A conversa chegou ao fim, com o Luka ouvindo ou não (eles vão subir).
+signal ouvida  ## A conversa acabou e o Luka ouviu o bastante: entrou no livro.
+## Mais uma fala terminou (indice = a próxima), ouvida ou não. A fase guarda isso para
+## a conversa continuar de onde parou se o Luka for pego.
 signal avancou(indice: int)
+## O Luka ouviu a fala "indice" (a fase guarda: o livro nunca esquece).
+signal ouviu(indice: int)
 
 const TELA_CAPTURADO := preload("res://scenes/ui/tela_capturado.tscn")
 const LEGENDA := preload("res://scenes/ui/legenda.tscn")
@@ -39,6 +46,13 @@ const COR_LUKA := Color("f0c85a")
 ## Desligado = os personagens começam fora da cena e só aparecem com chegar()
 ## (no porão, quando o Luka acha a escotilha trancada, já com a carta lida).
 @export var comeca_ativa := true
+## Parte das falas que o Luka precisa ter ouvido para a conversa entrar no livro
+## (0,8 = uns 80%; com 12 falas, 10). Quem ouvir menos fica sem a anotação.
+@export_range(0.0, 1.0) var parte_para_o_livro := 0.8
+## Uma fala conta como ouvida se o Luka ficou dentro da escuta por esta parte dela.
+@export_range(0.0, 1.0) var parte_da_fala := 0.5
+## No livro, no lugar das falas que o Luka não ouviu.
+@export var fala_perdida := "(...)"
 
 @export_group("Escuta")
 ## Até aqui o Luka entende o que eles dizem (círculo azul forte no editor).
@@ -89,6 +103,8 @@ var _falante: Node = null
 var _faltam_chegar := 0
 var _abertura: Array[Dictionary] = []
 var _tocando_abertura := false
+var _tempo_ouvindo := 0.0          # quanto da fala atual o Luka passou dentro da escuta
+var ouvidas: Array[int] = []       # índices das falas que o Luka ouviu
 
 
 func _ready() -> void:
@@ -127,33 +143,54 @@ func _physics_process(delta: float) -> void:
 	if estado == Estado.CHEGANDO or _tocando_abertura:
 		return  # descendo, ou ainda nas falas altas: enxergam, mas a conversa não anda
 
-	# 2. O Luka está perto o bastante para entender?
-	var distancia := _distancia_de_escuta(_luka.global_position)
-	var ouvindo := distancia <= alcance_escuta and not desconfiado
-	var murmurando := distancia <= alcance_murmurio and not ouvindo and not desconfiado
-	for npc in _personagens():
-		npc.mostrar_murmurio(murmurando)
-	if not ouvindo:
+	# 2. Desconfiados param de conversar (a fala espera; volta quando a desconfiança some)
+	if desconfiado:
 		_parar_de_falar()
-		if murmurando and pedacos_de_longe:
-			_falar_de_longe(_falas[indice], distancia)
-		elif murmurando and aviso_murmurio != "":
-			_legenda.mostrar_aviso(aviso_murmurio)
-		else:
-			_legenda.esconder()
+		_legenda.esconder()
+		for npc in _personagens():
+			npc.mostrar_murmurio(false)
 		return
 
-	# 3. Mostra a fala atual e passa para a próxima depois de um tempo
+	# 3. A fala atual anda sozinha. O que o Luka entende depende de onde ele está.
 	var fala := _falas[indice]
-	_falar(fala)
+	_marcar_falante(fala)
+	var distancia := _distancia_de_escuta(_luka.global_position)
+	var ouvindo := distancia <= alcance_escuta
+	var murmurando := distancia <= alcance_murmurio and not ouvindo
+	for npc in _personagens():
+		npc.mostrar_murmurio(murmurando)
+	if ouvindo:
+		_legenda.mostrar(_nome_de(fala), _cor_de(fala), fala["texto"])
+		_tempo_ouvindo += delta
+	elif murmurando and pedacos_de_longe:
+		_falar_de_longe(fala, distancia)
+	elif murmurando and aviso_murmurio != "":
+		_legenda.mostrar_aviso(aviso_murmurio)
+	else:
+		_legenda.esconder()
+
 	_tempo_fala += delta
-	var texto: String = fala["texto"]
-	if _tempo_fala >= tempo_base + tempo_por_letra * texto.length():
+	var duracao := _duracao(fala)
+	if _tempo_fala >= duracao:
+		if _tempo_ouvindo >= duracao * parte_da_fala and not ouvidas.has(indice):
+			ouvidas.append(indice)
+			ouviu.emit(indice)
 		_tempo_fala = 0.0
+		_tempo_ouvindo = 0.0
 		indice += 1
 		avancou.emit(indice)
 		if indice >= _falas.size():
 			_terminar()
+
+
+func _duracao(fala: Dictionary) -> float:
+	var texto: String = fala["texto"]
+	return tempo_base + tempo_por_letra * texto.length()
+
+
+## Quantas falas o Luka precisa ter ouvido para a conversa entrar no livro.
+func falas_para_o_livro() -> int:
+	return ceili(_falas.size() * parte_para_o_livro - 0.001)
 
 
 ## Os personagens descem pelo caminho_saida ao contrário, um atrás do outro, até o
@@ -199,12 +236,16 @@ func _tocar_abertura() -> void:
 
 
 ## A conversa já tinha começado antes de o Luka ser pego: eles já estão no lugar e
-## continuam da fala onde pararam.
-func comecar_do(indice_salvo: int) -> void:
+## continuam da fala onde pararam. As falas que ele já tinha ouvido continuam valendo.
+func comecar_do(indice_salvo: int, ouvidas_salvas: Array = []) -> void:
 	if _falas.is_empty():
 		return
 	indice = clampi(indice_salvo, 0, _falas.size() - 1)
+	ouvidas.clear()
+	for i in ouvidas_salvas:
+		ouvidas.append(int(i))
 	_tempo_fala = 0.0
+	_tempo_ouvindo = 0.0
 	for npc in _personagens():
 		npc.no_lugar()
 	estado = Estado.CONVERSANDO
@@ -270,25 +311,35 @@ func _ler_roteiro(texto: String) -> Array[Dictionary]:
 
 
 func _falar(fala: Dictionary) -> void:
+	_marcar_falante(fala)
+	_legenda.mostrar(_nome_de(fala), _cor_de(fala), fala["texto"])
+
+
+## Quem fala balança 1 pixel (mesmo com o Luka longe: eles estão conversando).
+func _marcar_falante(fala: Dictionary) -> void:
 	var npc: Node = fala["npc"]
 	if _falante != npc:
 		if _falante:
 			_falante.falando = false
 		_falante = npc
-	var nome: String = fala["quem"]
-	var cor := Color.WHITE
 	if npc:
 		npc.falando = true
-		nome = npc.nome
-		cor = npc.cor_nome
-	_legenda.mostrar(nome, cor, fala["texto"])
+
+
+func _nome_de(fala: Dictionary) -> String:
+	var npc: Node = fala["npc"]
+	return npc.nome if npc else fala["quem"]
+
+
+func _cor_de(fala: Dictionary) -> Color:
+	var npc: Node = fala["npc"]
+	return npc.cor_nome if npc else Color.WHITE
 
 
 ## De longe: o nome de quem fala e só alguns pedaços da fala, em cinza.
 func _falar_de_longe(fala: Dictionary, distancia: float) -> void:
-	var npc: Node = fala["npc"]
-	var nome: String = npc.nome if npc else fala["quem"]
-	var cor: Color = npc.cor_nome if npc else Color.WHITE
+	var nome := _nome_de(fala)
+	var cor := _cor_de(fala)
 	var longe := clampf(inverse_lerp(alcance_escuta, alcance_murmurio, distancia), 0.0, 1.0)
 	var fracao := lerpf(entende_perto, entende_longe, longe)
 	_legenda.mostrar(nome, cor, "[color=#9a94a8]%s[/color]" % pedacos(fala["texto"], fracao))
@@ -344,8 +395,12 @@ func _terminar() -> void:
 	_calar()
 	for npc in _personagens():
 		npc.mostrar_murmurio(false)
-	Livro.registrar(id_livro, {"tipo": "conversa", "falas": _falas_para_o_livro()})
-	ouvida.emit()
+	var entrou := ouvidas.size() >= falas_para_o_livro()
+	if entrou:
+		Livro.registrar(id_livro, {"tipo": "conversa", "falas": _falas_para_o_livro()})
+	acabou.emit()
+	if entrou:
+		ouvida.emit()
 
 	var pontos := _pontos_do_caminho()
 	var lista := _personagens()
@@ -357,21 +412,22 @@ func _terminar() -> void:
 			await lista[i].sair(pontos, velocidade_saida)
 	estado = Estado.ACABOU
 
-	if pensamento.strip_edges() != "":
+	if entrou and pensamento.strip_edges() != "":
 		_legenda.mostrar("Luka", COR_LUKA, pensamento.strip_edges())
 		await create_tween().tween_interval(tempo_pensamento).finished
 		_legenda.esconder()
 
 
 ## Cópia das falas (nome, cor e texto) para o livro mostrar a transcrição.
+## As que o Luka não ouviu ficam como fala_perdida.
 func _falas_para_o_livro() -> Array:
 	var copia := []
-	for fala in _falas:
-		var npc: Node = fala["npc"]
+	for i in _falas.size():
+		var fala := _falas[i]
 		copia.append({
-			"nome": npc.nome if npc else fala["quem"],
-			"cor": (npc.cor_nome as Color).to_html(false) if npc else "ffffff",
-			"texto": fala["texto"],
+			"nome": _nome_de(fala),
+			"cor": _cor_de(fala).to_html(false),
+			"texto": fala["texto"] if ouvidas.has(i) else fala_perdida,
 		})
 	return copia
 

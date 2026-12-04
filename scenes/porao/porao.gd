@@ -4,14 +4,15 @@ extends Node2D
 ##    o barulho. A carta está ali no chão. Ele atravessa o porão até a escotilha:
 ##    trancada por cima.
 ## 2. Pressão: logo depois vêm vozes lá em cima e a escotilha abre: o Bento e o Quim
-##    descem para buscar carvão e, lá embaixo, mandam trancar de novo. O Luka escuta a
-##    conversa desviando do vigia.
+##    descem para buscar carvão no monte perto da escada e, lá embaixo, mandam trancar
+##    de novo. A conversa anda sozinha: o Luka ouve se quiser, desviando do vigia
+##    (desde 02/12 ela é opcional; quem ouvir uns 80% ganha a anotação do livro).
 ## 3. Prova final: acabada a conversa, eles pedem para abrir, sobem e deixam a
 ##    escotilha aberta (vão voltar). É só chegar na escada.
 ## Os carvoeiros só descem com a carta lida e a escotilha achada trancada, numa ordem
 ## ou na outra; assim a ordem carta → conversa não muda.
 ## Quem diz em que ato a fase está é o livro: carvoeiros chamados = ato 2; conversa
-## ouvida = ato 3. Ser pego não desfaz o que o mundo já fez; só o Luka volta para o
+## acabada (ouvida ou não) = ato 3. Ser pego não desfaz o que o mundo já fez; só o Luka volta para o
 ## começo do ato e o vigia para a patrulha (regra "o livro nunca esquece").
 
 const SOM_QUEDA := preload("res://assets/sons/queda.wav")
@@ -20,15 +21,17 @@ const CHAVE_QUEDA := "porao_caiu"
 const CHAVE_CONVERSA := "porao_conversa"
 const CHAVE_TRANCADA := "porao_achou_trancada"
 const CHAVE_CARVOEIROS := "porao_carvoeiros_desceram"
+const CHAVE_ACABOU := "porao_conversa_acabou"
+const CHAVE_OUVIDAS := "porao_falas_ouvidas"
 
 @export var luka: CharacterBody2D
 @export var guarda: CharacterBody2D
 @export var carta: Area2D
 @export var conversa: Node2D
 @export var escada: Area2D
-## Onde o Luka recomeça se for pego no ato 2: onde esse ato começa, no pé da escada.
-## Vazio = no cantinho. Do cantinho, a escuta segura fica a 3 passos e ser pego
-## viraria atalho.
+## Onde o Luka recomeça se for pego no ato 2. Desde 03/12, no cantinho da queda:
+## a conversa agora fica perto da escada, e recomeçar lá viraria atalho.
+## Vazio = onde o Luka está na cena (também o cantinho).
 @export var recomeco_ato_2: Node2D
 
 @export_group("Queda")
@@ -74,14 +77,15 @@ func _ready() -> void:
 	_legenda = LEGENDA.instantiate()
 	add_child(_legenda)
 	conversa.avancou.connect(_conversa_avancou)
-	conversa.ouvida.connect(_conversa_ouvida)
-	if Livro.foi_descoberto("conversa"):
+	conversa.ouviu.connect(_conversa_ouviu)
+	conversa.acabou.connect(_conversa_acabou)
+	if Livro.lembrado(CHAVE_ACABOU, false) or Livro.foi_descoberto("conversa"):
 		conversa.ja_acabou()  # ato 3: eles já subiram e deixaram a escotilha aberta
 		escada.abrir(false)
 	elif Livro.lembrado(CHAVE_CARVOEIROS, false):
 		# ato 2: eles já estão lá embaixo e a escotilha, trancada atrás deles
 		_chamados = true
-		conversa.comecar_do(Livro.lembrado(CHAVE_CONVERSA, 0))
+		conversa.comecar_do(Livro.lembrado(CHAVE_CONVERSA, 0), Livro.lembrado(CHAVE_OUVIDAS, []))
 		if recomeco_ato_2:
 			_colocar_luka(recomeco_ato_2.global_position)
 	else:
@@ -104,6 +108,14 @@ func _colocar_luka(posicao: Vector2) -> void:
 
 func _conversa_avancou(indice: int) -> void:
 	Livro.lembrar(CHAVE_CONVERSA, indice)
+
+
+## O livro nunca esquece: as falas ouvidas continuam valendo depois de ser pego.
+func _conversa_ouviu(indice: int) -> void:
+	var lista: Array = Livro.lembrado(CHAVE_OUVIDAS, []).duplicate()
+	if not lista.has(indice):
+		lista.append(indice)
+	Livro.lembrar(CHAVE_OUVIDAS, lista)
 
 
 # --- Carvoeiros --------------------------------------------------------
@@ -155,8 +167,10 @@ func _os_dois_desceram() -> void:
 		paciencia -= 0.1
 
 
-## A conversa acabou: eles pedem para abrir e a escotilha fica aberta (ato 3).
-func _conversa_ouvida() -> void:
+## A conversa acabou, com o Luka ouvindo ou não: eles pedem para abrir e a escotilha
+## fica aberta (ato 3).
+func _conversa_acabou() -> void:
+	Livro.lembrar(CHAVE_ACABOU, true)
 	_gritar(fala_subindo)
 	await _esperar(1.2)
 	escada.abrir()  # agora vale: subir até o alto termina a fase

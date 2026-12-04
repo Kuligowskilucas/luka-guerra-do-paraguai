@@ -1,29 +1,23 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bky2b07qk1y8o"]
 
-[ext_resource type="Script" path="res://scenes/conversa/npc.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/carvoeiros/cesto.png" id="2_cesto"]
+[ext_resource type="Script" uid="uid://xporexr07ile" path="res://scenes/conversa/npc.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://46fjn0awmbld" path="res://assets/sprites/carvoeiros/cesto.png" id="2_cesto"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_vazio"]
-animations = [{
-"frames": [],
-"loop": true,
-"name": &"default",
-"speed": 5.0
-}]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
-size = Vector2(14, 20)
+size = Vector2(14, 9)
 
-[node name="Npc" type="CharacterBody2D" groups=["obstaculos_navegacao"]]
+[node name="Npc" type="CharacterBody2D" unique_id=1258908058 groups=["obstaculos_navegacao"]]
 script = ExtResource("1_script")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1140711355]
 sprite_frames = SubResource("SpriteFrames_vazio")
 
-[node name="Cesto" type="Sprite2D" parent="."]
+[node name="Cesto" type="Sprite2D" parent="." unique_id=2014924891]
 position = Vector2(-18, 10)
 texture = ExtResource("2_cesto")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 2)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1642645009]
+position = Vector2(0, 1.5)
 shape = SubResource("RectangleShape2D_npc")

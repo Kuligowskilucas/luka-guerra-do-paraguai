@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/itens/carta.tscn" id="5_carta"]
 [ext_resource type="PackedScene" path="res://scenes/mundo/escada.tscn" id="6_escada"]
 [ext_resource type="Script" uid="uid://cngkv2jgh3lca" path="res://scenes/conversa/conversa.gd" id="7_conversa"]
-[ext_resource type="PackedScene" path="res://scenes/conversa/npc.tscn" id="8_npc"]
+[ext_resource type="PackedScene" uid="uid://bky2b07qk1y8o" path="res://scenes/conversa/npc.tscn" id="8_npc"]
 [ext_resource type="Texture2D" uid="uid://djlls8p174iwj" path="res://assets/sprites/carvoeiros/bento.png" id="9_bento"]
 [ext_resource type="Texture2D" uid="uid://bf66ppitua78j" path="res://assets/sprites/carvoeiros/quim.png" id="10_quim"]
 [ext_resource type="Script" uid="uid://dghlxv8jymrgv" path="res://scenes/mundo/navegacao.gd" id="11_navegacao"]
@@ -40,7 +40,7 @@ tile_set = ExtResource("1_7j662")
 
 [node name="Objetos" type="TileMapLayer" parent="." unique_id=1687056148]
 y_sort_enabled = true
-tile_map_data = PackedByteArray("AAACAAAAAAAHAAAAAAAQAAAAAAABAAIAAAACAAIAAAAAAAMAAAADAAIAAAAAAAMAAAAKAAIAAAAFAAEAAAAQAAIAAAAHAAEAAAARAAIAAAAHAAEAAAASAAIAAAAHAAEAAAASAAMAAAAHAAEAAAAFAAUAAAACAAEAAAAGAAUAAAAEAAEAAAAHAAUAAAACAAEAAAAKAAUAAAADAAEAAAALAAUAAAACAAEAAAAMAAUAAAAEAAEAAAADAAYAAAAFAAEAAAAOAAYAAAACAAEAAAAQAAYAAAAEAAEAAAARAAYAAAACAAEAAAAIAAcAAAACAAMAAAAPAAcAAAACAAEAAAAIAAgAAAADAAMAAAAPAAgAAAADAAEAAAAQAAgAAAABAAMAAAA=")
+tile_map_data = PackedByteArray("AAACAAAAAAAHAAAAAAAQAAAAAAABAAIAAAACAAIAAAAAAAMAAAADAAIAAAAAAAMAAAAKAAIAAAAHAAEAAAALAAIAAAAHAAEAAAAQAAIAAAAHAAEAAAARAAIAAAAHAAEAAAASAAIAAAAHAAEAAAASAAMAAAAHAAEAAAAFAAUAAAACAAEAAAAGAAUAAAAEAAEAAAAHAAUAAAACAAEAAAAKAAUAAAADAAEAAAALAAUAAAACAAEAAAAMAAUAAAAEAAEAAAADAAYAAAAFAAEAAAAOAAYAAAACAAEAAAAQAAYAAAAEAAEAAAARAAYAAAACAAEAAAAIAAcAAAACAAMAAAAPAAcAAAACAAEAAAAIAAgAAAADAAMAAAAPAAgAAAADAAEAAAAQAAgAAAABAAMAAAA=")
 tile_set = ExtResource("1_7j662")
 
 [node name="Escuro" type="CanvasModulate" parent="." unique_id=1311704201]
@@ -90,7 +90,7 @@ script = ExtResource("13_ponto")
 pausa = 2.0
 
 [node name="Ponto4" type="Marker2D" parent="PatrulhaGuarda" unique_id=495139311]
-position = Vector2(464, 112)
+position = Vector2(462, 121)
 script = ExtResource("13_ponto")
 pausa = 2.0
 
@@ -117,7 +117,7 @@ position = Vector2(272, 12)
 trancada = true
 
 [node name="RecomecoAto2" type="Marker2D" parent="." unique_id=1584853198]
-position = Vector2(272, 84)
+position = Vector2(570, 249)
 
 [node name="BarulhoDaQueda" type="Marker2D" parent="." unique_id=205480562]
 position = Vector2(528, 176)
@@ -133,7 +133,7 @@ region_rect = Rect2(96, 64, 32, 32)
 [node name="CaminhoSaidaConversa" type="Node2D" parent="." unique_id=154712167]
 
 [node name="FrenteDoMonte" type="Marker2D" parent="CaminhoSaidaConversa" unique_id=1664933063]
-position = Vector2(528, 112)
+position = Vector2(368, 144)
 
 [node name="BaixoDaEscada" type="Marker2D" parent="CaminhoSaidaConversa" unique_id=817725852]
 position = Vector2(272, 112)
@@ -146,7 +146,7 @@ position = Vector2(272, 4)
 
 [node name="Conversa" type="Node2D" parent="." unique_id=55759385 node_paths=PackedStringArray("caminho_saida")]
 y_sort_enabled = true
-position = Vector2(560, 144)
+position = Vector2(368, 112)
 script = ExtResource("7_conversa")
 roteiro = "Quim: Seu Bento, pra que botaram vigia aqui no porão?
 Bento: Por causa do dinheiro. Quatrocentos contos pro governo de Mato Grosso.
@@ -162,22 +162,24 @@ Bento: Saímos em paz. Ninguém mexe com navio do Imperador.
 Bento: Bora subir. Última viagem do contrato, menino. Na volta, eu fico em terra."
 pensamento = "O livro anotou a conversa: noite de 11 de novembro. E a captura é dia 12... É amanhã."
 mensagem_captura = "Os carvoeiros te viram!"
-caminho_saida = NodePath("../CaminhoSaidaConversa")
-comeca_ativa = false
 abertura_alta = "Quim: Ô seu Bento, agora o senhor me conta o segredo desse porão!
 Bento: Fala baixo, menino! Quer que o navio inteiro escute?"
+caminho_saida = NodePath("../CaminhoSaidaConversa")
+comeca_ativa = false
+alcance_escuta = 97.0
 
 [node name="EscutaVao" type="Marker2D" parent="Conversa" unique_id=1293847561]
-position = Vector2(-64, 64)
+position = Vector2(-80, 64)
 
 [node name="Bento" parent="Conversa" unique_id=1804091246 instance=ExtResource("8_npc")]
-position = Vector2(-32, -32)
+position = Vector2(-32, -14)
 folha = ExtResource("9_bento")
 facing = "up"
+posicao_cesto = Vector2(18, 10)
 
 [node name="Quim" parent="Conversa" unique_id=511453737 instance=ExtResource("8_npc")]
+position = Vector2(29, -10)
 folha = ExtResource("10_quim")
 facing = "left"
 cor_nome = Color(0.56, 0.78, 0.91, 1)
 posicao_cesto = Vector2(18, 10)
-giro_visao = 30.0

@@ -34,7 +34,7 @@ var _inicio := 0
 var _fim := -1
 var _resultado := "em andamento"
 var _eventos: Array[Dictionary] = []
-var _marcos := {}            # carta, escotilha, chamados, murmurio, primeira_fala, conversa, fim
+var _marcos := {}            # carta, escotilha, chamados, murmurio, primeira_fala, conversa, anotacao, fim
 var _pegos: Array[Dictionary] = []
 var _por_pouco := {"vigia": 0, "carvoeiros": 0}
 var _ajudas := 0
@@ -55,6 +55,9 @@ var _carvao_caiu_onde := Vector2.INF
 var _estado_vigia := 0
 var _vigia_desconfiou := false
 var _npc_desconfiou := {}
+
+var _ouvidas_anotadas := 0
+var _total_falas_cache := 12
 
 var _aviso: Label
 var _aviso_id := 0
@@ -85,6 +88,7 @@ func comecar(nome_testador: String, idade_testador: int) -> void:
 	_escotilha = 0
 	_carvoes = 0
 	_distracoes = 0
+	_ouvidas_anotadas = 0
 	_cena = null
 	var agora := Time.get_datetime_dict_from_system()
 	_data = "%02d/%02d/%04d %02d:%02d" % [agora.day, agora.month, agora.year, agora.hour, agora.minute]
@@ -163,8 +167,29 @@ func _conferir_livro() -> void:
 	_marcar("escotilha", Livro.lembrado("porao_achou_trancada", false), "achou a escotilha trancada")
 	_marcar("chamados", Livro.lembrado("porao_carvoeiros_desceram", false),
 			"os carvoeiros foram chamados (começa o ato 2)")
-	_marcar("primeira_fala", int(Livro.lembrado("porao_conversa", 0)) > 0, "ouviu a primeira fala da conversa")
-	_marcar("conversa", Livro.foi_descoberto("conversa"), "ouviu a conversa inteira (começa o ato 3)")
+	var ouvidas := _falas_ouvidas()
+	if ouvidas > _ouvidas_anotadas:
+		_ouvidas_anotadas = ouvidas
+		_anotar("ouviu uma fala da conversa (%d de %d)" % [ouvidas, _total_falas()], true)
+	_marcar("primeira_fala", ouvidas > 0, "ouviu a primeira fala da conversa")
+	_marcar("conversa", _conversa_acabou(), "a conversa acabou e os carvoeiros subiram (começa o ato 3)")
+	_marcar("anotacao", Livro.foi_descoberto("conversa"), "a conversa entrou no livro")
+
+
+func _falas_ouvidas() -> int:
+	var lista: Variant = Livro.lembrado("porao_falas_ouvidas", [])
+	return (lista as Array).size() if lista is Array else 0
+
+
+func _conversa_acabou() -> bool:
+	return Livro.lembrado("porao_conversa_acabou", false) or Livro.foi_descoberto("conversa")
+
+
+func _total_falas() -> int:
+	var conversa := _cena.get_node_or_null("Conversa") if _cena else null
+	if conversa and conversa.get("roteiro") != null:
+		_total_falas_cache = String(conversa.get("roteiro")).strip_edges().split("\n", false).size()
+	return _total_falas_cache
 
 
 func _marcar(chave: String, aconteceu: bool, texto: String) -> void:
@@ -302,7 +327,7 @@ func _agora() -> int:
 
 func _ato() -> int:
 	if is_instance_valid(Livro):  # fechando o jogo, o livro pode já ter saído
-		if Livro.foi_descoberto("conversa"):
+		if _conversa_acabou():
 			_ato_cache = 3
 		elif Livro.lembrado("porao_carvoeiros_desceram", false):
 			_ato_cache = 2
@@ -378,7 +403,7 @@ func _relatorio() -> String:
 	l.append("")
 	l.append("Tempo em cada ato:")
 	l.append("  Ato 1, da queda até chamar os carvoeiros: %s" % _tempo(_entre("", "chamados")))
-	l.append("  Ato 2, dos carvoeiros até ouvir a conversa inteira: %s" % _tempo(_entre("chamados", "conversa")))
+	l.append("  Ato 2, dos carvoeiros até o fim da conversa: %s" % _tempo(_entre("chamados", "conversa")))
 	l.append("  Ato 3, da conversa até a saída: %s" % _tempo(_entre("conversa", "fim")))
 	l.append("")
 	l.append("Quando aconteceu:")
@@ -391,7 +416,9 @@ func _relatorio() -> String:
 	l.append("  Achou a escotilha trancada: %s (chegou nela trancada %d vez(es))" % [_tempo(_marco("escotilha")), _escotilha])
 	l.append("  Chegou perto dos carvoeiros (ao alcance das vozes): %s" % _tempo(_marco("murmurio")))
 	l.append("  Ouviu a primeira fala da conversa: %s" % _tempo(_marco("primeira_fala")))
-	l.append("  Ouviu a conversa inteira: %s" % _tempo(_marco("conversa")))
+	l.append("  Fim da conversa (os carvoeiros subiram): %s" % _tempo(_marco("conversa")))
+	l.append("  Falas da conversa que ouviu: %d de %d" % [_ouvidas_anotadas, _total_falas_cache])
+	l.append("  A conversa entrou no livro: %s" % _tempo(_marco("anotacao")))
 	l.append("")
 	l.append("Carvão: jogou %d vez(es); o vigia foi ver o barulho %d vez(es)" % [_carvoes, _distracoes])
 	if not _pegos.is_empty():
@@ -428,6 +455,7 @@ func _linha_resumo() -> String:
 		_tempo_csv(_marco("escotilha")), str(_escotilha), _tempo_csv(_marco("murmurio")),
 		_tempo_csv(_marco("primeira_fala")), _tempo_csv(_marco("conversa")),
 		str(_carvoes), str(_distracoes),
+		str(_ouvidas_anotadas), _tempo_csv(_marco("anotacao")),
 	]
 	return ";".join(PackedStringArray(campos))
 
@@ -435,8 +463,8 @@ func _linha_resumo() -> String:
 func _salvar_resumo() -> void:
 	var cabecalho := "id;data;hora;nome;idade;resultado;tempo_total;pego;pego_vigia;pego_carvoeiros;" \
 			+ "ajudas;escapou_por_pouco;ato1;ato2;ato3;leu_carta;abriu_livro;primeiro_livro;" \
-			+ "achou_escotilha;vezes_na_escotilha;perto_dos_carvoeiros;primeira_fala;conversa_inteira;" \
-			+ "carvoes_jogados;vigia_foi_ver_carvao"
+			+ "achou_escotilha;vezes_na_escotilha;perto_dos_carvoeiros;primeira_fala;fim_da_conversa;" \
+			+ "carvoes_jogados;vigia_foi_ver_carvao;falas_ouvidas;conversa_no_livro"
 	var linhas: PackedStringArray = [cabecalho]
 	if FileAccess.file_exists(RESUMO):
 		var antigo := FileAccess.get_file_as_string(RESUMO).trim_prefix(BOM)
