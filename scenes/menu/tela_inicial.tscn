@@ -1,0 +1,181 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menu/tela_inicial.gd" id="1_tela"]
+[ext_resource type="Texture2D" path="res://assets/ui/tela_inicial/fundo.png" id="2_fundo"]
+[ext_resource type="Shader" path="res://scenes/menu/agua.gdshader" id="3_agua"]
+[ext_resource type="Texture2D" path="res://assets/ui/tela_inicial/navio.png" id="4_navio"]
+[ext_resource type="Texture2D" path="res://assets/ui/tela_inicial/enfeite.png" id="5_enfeite"]
+[ext_resource type="FontFile" path="res://assets/fontes/im_fell_english_sc.ttf" id="6_fell"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_agua"]
+shader = ExtResource("3_agua")
+shader_parameter/tamanho = Vector2(320, 65)
+shader_parameter/cor = Color(0.27, 0.36, 0.55, 0.6)
+shader_parameter/velocidade = 6.0
+
+[sub_resource type="Gradient" id="Gradient_fumaca"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(0.36, 0.38, 0.47, 0.7, 0.33, 0.35, 0.44, 0.85, 0.16, 0.2, 0.3, 0.0)
+
+[sub_resource type="Curve" id="Curve_fumaca"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 1.6), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="FontVariation" id="FontVariation_sub"]
+base_font = ExtResource("6_fell")
+spacing_glyph = 1
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_botao"]
+
+[node name="TelaInicial" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tela")
+
+[node name="Fundo" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 180.0
+mouse_filter = 2
+texture = ExtResource("2_fundo")
+
+[node name="Estrelas" type="Control" parent="."]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Agua" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_agua")
+layout_mode = 0
+offset_top = 115.0
+offset_right = 320.0
+offset_bottom = 180.0
+mouse_filter = 2
+
+[node name="Navio" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 98.0
+offset_right = 282.0
+offset_bottom = 160.0
+mouse_filter = 2
+texture = ExtResource("4_navio")
+
+[node name="Fumaca" type="CPUParticles2D" parent="Navio"]
+position = Vector2(73, 4)
+amount = 22
+lifetime = 5.0
+preprocess = 5.0
+direction = Vector2(-0.6, -1)
+spread = 14.0
+gravity = Vector2(-2.5, -0.6)
+initial_velocity_min = 4.0
+initial_velocity_max = 7.0
+scale_amount_min = 2.0
+scale_amount_max = 3.0
+scale_amount_curve = SubResource("Curve_fumaca")
+color_ramp = SubResource("Gradient_fumaca")
+
+[node name="Titulo" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 18.0
+offset_right = 146.0
+offset_bottom = 84.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Nome" type="Label" parent="Titulo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.05, 0.1, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("6_fell")
+theme_override_font_sizes/font_size = 44
+text = "Luka"
+horizontal_alignment = 1
+
+[node name="Enfeite" type="TextureRect" parent="Titulo"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("5_enfeite")
+
+[node name="Subtitulo" type="Label" parent="Titulo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.66, 0.47, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.05, 0.1, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = SubResource("FontVariation_sub")
+theme_override_font_sizes/font_size = 11
+text = "Guerra do Paraguai"
+horizontal_alignment = 1
+
+[node name="Menu" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 124.0
+offset_right = 112.0
+offset_bottom = 164.0
+theme_override_constants/separation = 0
+
+[node name="Jogar" type="Button" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_neighbor_bottom = NodePath("../Sair")
+theme_override_colors/font_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_hover_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_focus_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_disabled_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.05, 0.1, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("6_fell")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/focus = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_botao")
+text = "Jogar"
+alignment = 0
+
+[node name="Sair" type="Button" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_neighbor_top = NodePath("../Jogar")
+theme_override_colors/font_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_hover_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_focus_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.89, 0.63, 1)
+theme_override_colors/font_disabled_color = Color(0.94, 0.89, 0.77, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.05, 0.1, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("6_fell")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/focus = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_botao")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_botao")
+text = "Sair"
+alignment = 0
+
+[node name="Preto" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
